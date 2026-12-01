@@ -506,6 +506,11 @@
       "changeType": "added",
       "summaryEn": "Choose how your budget's periods are cut: follow your paydays — the period stays open until the paycheck you mark \"Starts the budget\" arrives, or a close-by day you pick — or use calendar months. An open period reads \"Nov 26 – now\". The early-arrival setting on pay days is gone.",
       "summaryEs": "Elige cómo se cortan los períodos de tu presupuesto: seguir tus pagos — el período queda abierto hasta que llega el pago que marcas como \"Inicia el presupuesto\", o un día límite que elijas — o usar meses calendario. Un período abierto se ve como \"26 nov – ahora\". Se eliminó el ajuste de llegada anticipada de los días de pago."
+    },
+    {
+      "changeType": "changed",
+      "summaryEn": "Expanding a bank transaction matched to a fixed bill now shows that bill's date, so you can tell which month's bill it settled when a period holds two.",
+      "summaryEs": "Al expandir una transacción del banco asociada a un gasto fijo ahora se ve la fecha de ese gasto, para saber qué mes saldó cuando un período tiene dos."
     }
   ]
 }
