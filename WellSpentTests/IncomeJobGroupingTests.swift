@@ -45,9 +45,9 @@ struct IncomeJobGroupingTests {
         let late = calendar.date(from: .init(year: 2026, month: 1, day: 15))!
         let sources = [source(id: 1), source(id: 2), source(id: 3)]
         let schedules: [Int64: BudgetRESTMapping.IncomeSchedule] = [
-            1: .init(anchorDate: late, earlyArrivalToleranceDays: 0),
-            2: .init(anchorDate: nil, earlyArrivalToleranceDays: 0),
-            3: .init(anchorDate: early, earlyArrivalToleranceDays: 0),
+            1: .init(anchorDate: late),
+            2: .init(anchorDate: nil),
+            3: .init(anchorDate: early),
         ]
         let jobs = IncomeJobGrouping.group(sources: sources, schedules: schedules)
         #expect(jobs[0].rows.map(\.source.id) == [2, 3, 1])

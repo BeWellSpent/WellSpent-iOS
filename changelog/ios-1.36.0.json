@@ -501,6 +501,11 @@
       "changeType": "changed",
       "summaryEn": "In Plan, a category shared between people now adds up each person's plan: one person's manual amount no longer hides another person's fixed bills, and the row shows fixed plus manual.",
       "summaryEs": "En Plan, una categoría compartida entre personas ahora suma el plan de cada una: el monto manual de una persona ya no oculta los gastos fijos de otra, y la fila muestra fijos más manual."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "Choose how your budget's periods are cut: follow your paydays — the period stays open until the paycheck you mark \"Starts the budget\" arrives, or a close-by day you pick — or use calendar months. An open period reads \"Nov 26 – now\". The early-arrival setting on pay days is gone.",
+      "summaryEs": "Elige cómo se cortan los períodos de tu presupuesto: seguir tus pagos — el período queda abierto hasta que llega el pago que marcas como \"Inicia el presupuesto\", o un día límite que elijas — o usar meses calendario. Un período abierto se ve como \"26 nov – ahora\". Se eliminó el ajuste de llegada anticipada de los días de pago."
     }
   ]
 }

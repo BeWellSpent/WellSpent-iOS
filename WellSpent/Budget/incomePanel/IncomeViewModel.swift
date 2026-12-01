@@ -10,7 +10,7 @@ final class IncomeViewModel {
     private(set) var people: [Wellspent_V1_BudgetPerson] = []
     private(set) var isFree = false
     private(set) var errorMessage: String?
-    /// `anchorDate`/`earlyArrivalToleranceDays`, keyed by source id — see
+    /// `anchorDate`/`startsPeriod`, keyed by source id — see
     /// `BudgetRESTMapping.IncomeSchedule`'s doc comment for why this is
     /// carried separately from `sources`.
     private(set) var scheduleByIncomeSourceID: [Int64: BudgetRESTMapping.IncomeSchedule] = [:]

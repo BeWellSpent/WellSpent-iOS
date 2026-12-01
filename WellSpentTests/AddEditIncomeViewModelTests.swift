@@ -75,7 +75,7 @@ struct AddEditIncomeViewModelTests {
     func editModePrefillSinglePayday() {
         let row = IncomeJobGrouping.Row(
             source: source(id: 42, units: 1200),
-            schedule: BudgetRESTMapping.IncomeSchedule(anchorDate: nil, earlyArrivalToleranceDays: 2)
+            schedule: BudgetRESTMapping.IncomeSchedule(anchorDate: nil)
         )
         let viewModel = makeViewModel(mode: .edit(job(rows: [row])), countryCode: "US")
 
@@ -85,7 +85,6 @@ struct AddEditIncomeViewModelTests {
         #expect(viewModel.recurring == false)
         #expect(viewModel.personID == 7)
         #expect(viewModel.beforeTax == true)
-        #expect(viewModel.earlyArrivalToleranceDays == 2)
         #expect(!viewModel.hasPaySchedule)
         #expect(viewModel.payDateCount == 0)
     }
@@ -96,8 +95,8 @@ struct AddEditIncomeViewModelTests {
         let first = calendar.date(from: .init(year: 2026, month: 1, day: 1))!
         let second = calendar.date(from: .init(year: 2026, month: 1, day: 15))!
         let rows = [
-            IncomeJobGrouping.Row(source: source(id: 1, units: 2000), schedule: BudgetRESTMapping.IncomeSchedule(anchorDate: second, earlyArrivalToleranceDays: 1)),
-            IncomeJobGrouping.Row(source: source(id: 2, units: 2000), schedule: BudgetRESTMapping.IncomeSchedule(anchorDate: first, earlyArrivalToleranceDays: 1)),
+            IncomeJobGrouping.Row(source: source(id: 1, units: 2000), schedule: BudgetRESTMapping.IncomeSchedule(anchorDate: second, startsPeriod: true)),
+            IncomeJobGrouping.Row(source: source(id: 2, units: 2000), schedule: BudgetRESTMapping.IncomeSchedule(anchorDate: first)),
         ]
         let viewModel = makeViewModel(mode: .edit(job(rows: rows)))
 
@@ -106,6 +105,42 @@ struct AddEditIncomeViewModelTests {
         #expect(viewModel.payDateCount == 2)
         // Sorted ascending — the earlier date comes first regardless of input order.
         #expect(viewModel.payDates.map { calendar.component(.day, from: $0) } == [1, 15])
+    }
+
+    @Test("editing a job pre-fills which pay day starts the budget, and only one can")
+    func startsPeriodPrefillAndExclusivity() {
+        let calendar = Calendar(identifier: .gregorian)
+        let first = calendar.date(from: .init(year: 2026, month: 1, day: 1))!
+        let second = calendar.date(from: .init(year: 2026, month: 1, day: 15))!
+        let rows = [
+            IncomeJobGrouping.Row(source: source(id: 1, units: 2000), schedule: BudgetRESTMapping.IncomeSchedule(anchorDate: second, startsPeriod: true)),
+            IncomeJobGrouping.Row(source: source(id: 2, units: 2000), schedule: BudgetRESTMapping.IncomeSchedule(anchorDate: first)),
+        ]
+        let viewModel = makeViewModel(mode: .edit(job(rows: rows)))
+
+        // Rows are sorted by date, so the flagged 15th is the second pay day.
+        #expect(viewModel.startsPeriodIndex == 1)
+
+        viewModel.setStartsPeriod(true, at: 0)
+        #expect(viewModel.startsPeriodIndex == 0)
+
+        viewModel.setStartsPeriod(false, at: 0)
+        #expect(viewModel.startsPeriodIndex == nil)
+    }
+
+    @Test("dropping the flagged pay day, or the whole schedule, clears the starts-the-budget choice")
+    func startsPeriodClearsWithItsPayDay() {
+        let viewModel = makeViewModel()
+        viewModel.setHasPaySchedule(true)
+        viewModel.setPayDateCount(3)
+        viewModel.setStartsPeriod(true, at: 2)
+
+        viewModel.setPayDateCount(2)
+        #expect(viewModel.startsPeriodIndex == nil)
+
+        viewModel.setStartsPeriod(true, at: 1)
+        viewModel.setHasPaySchedule(false)
+        #expect(viewModel.startsPeriodIndex == nil)
     }
 
     @Test("pay schedule fields hide once income isn't a regular recurring schedule")

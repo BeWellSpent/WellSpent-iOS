@@ -75,7 +75,10 @@ nonisolated enum PeriodGrouping {
     static func label(for period: Wellspent_V1_BudgetPeriod, localeIdentifier: String) -> String {
         let style = Date.FormatStyle(locale: Locale(identifier: localeIdentifier)).month(.abbreviated).day()
         let start = period.startDate.dateOnly.formatted(style)
-        let end = period.endDate.dateOnly.formatted(style)
+        // An open paydays period has no real end yet — only an expected one.
+        let end = period.openEnded
+            ? String(localized: "now", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
+            : period.endDate.dateOnly.formatted(style)
         return "\(start) – \(end)"
     }
 }
