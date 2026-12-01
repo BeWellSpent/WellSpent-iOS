@@ -131,6 +131,12 @@ struct AddEditIncomeView: View {
                         date: Binding(get: { date }, set: { viewModel.setPayDate(at: index, to: $0) })
                     )
 
+                    Toggle("Starts the budget", isOn: Binding(
+                        get: { viewModel.startsPeriodIndex == index },
+                        set: { viewModel.setStartsPeriod($0, at: index) }
+                    ))
+                    .accessibilityIdentifier("incomeStartsPeriodToggle_\(index)")
+
                     if viewModel.payDateCount > 1, let splitText = viewModel.splitAmountText(at: index) {
                         Text(splitText)
                             .font(.caption)
@@ -146,13 +152,6 @@ struct AddEditIncomeView: View {
                         .accessibilityIdentifier("incomePayDateOrderingHint")
                 }
 
-                Stepper(
-                    "Counts up to \(viewModel.earlyArrivalToleranceDays) day(s) early",
-                    value: $viewModel.earlyArrivalToleranceDays,
-                    in: 0...14
-                )
-                .accessibilityIdentifier("incomeToleranceStepper")
-
                 Label("Pay schedule changes apply starting with your next period. The current period keeps its dates.", systemImage: "info.circle")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -161,7 +160,7 @@ struct AddEditIncomeView: View {
         } header: {
             Text("Pay Schedule")
         } footer: {
-            Text("Used to define this budget's periods and to track when this income actually arrives. Paid more than once per period? Add a pay day for each — the amount above splits evenly across them. Leave off for irregular income.")
+            Text("Used to define this budget's periods and to track when this income actually arrives. Paid more than once per period? Add a pay day for each — the amount above splits evenly across them, and turn on \"Starts the budget\" for the one that begins a new period. Leave off for irregular income.")
         }
     }
 
@@ -280,7 +279,7 @@ private struct PayDayScheduleField: View {
     }
     let job = IncomeJobGrouping.Job(
         key: .init(name: source.name, budgetPersonID: source.budgetPersonID, incomeType: source.incomeType, paymentFrequency: source.paymentFrequency),
-        rows: [.init(source: source, schedule: BudgetRESTMapping.IncomeSchedule(anchorDate: nil, earlyArrivalToleranceDays: 0))]
+        rows: [.init(source: source, schedule: BudgetRESTMapping.IncomeSchedule(anchorDate: nil))]
     )
     AddEditIncomeView(
         mode: .edit(job),

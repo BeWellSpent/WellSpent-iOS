@@ -1,6 +1,134 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Budget period" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget period"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Período del presupuesto"
+          }
+        }
+      }
+    },
+    "Follow my paydays" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow my paydays"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir mis pagos"
+          }
+        }
+      }
+    },
+    "Calendar month" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar month"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes calendario"
+          }
+        }
+      }
+    },
+    "Start the next period no later than" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start the next period no later than"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar el siguiente período a más tardar el día"
+          }
+        }
+      }
+    },
+    "Follow my paydays keeps the period open until the paycheck marked \"Starts the budget\" arrives, or the close-by day, whichever comes first. Calendar month runs from the 1st to the last day of each month. A change applies from the next period." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow my paydays keeps the period open until the paycheck marked \"Starts the budget\" arrives, or the close-by day, whichever comes first. Calendar month runs from the 1st to the last day of each month. A change applies from the next period."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir mis pagos mantiene el período abierto hasta que llega el pago marcado como \"Inicia el presupuesto\", o el día límite, lo que ocurra primero. Mes calendario va del día 1 al último día de cada mes. Un cambio se aplica desde el siguiente período."
+          }
+        }
+      }
+    },
+    "Starts the budget" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts the budget"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia el presupuesto"
+          }
+        }
+      }
+    },
+    "now" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ahora"
+          }
+        }
+      }
+    },
+    "Used to define this budget's periods and to track when this income actually arrives. Paid more than once per period? Add a pay day for each — the amount above splits evenly across them, and turn on \"Starts the budget\" for the one that begins a new period. Leave off for irregular income." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to define this budget's periods and to track when this income actually arrives. Paid more than once per period? Add a pay day for each — the amount above splits evenly across them, and turn on \"Starts the budget\" for the one that begins a new period. Leave off for irregular income."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa para definir los períodos de este presupuesto y para seguir cuándo llega realmente este ingreso. ¿Se paga más de una vez por período? Agrega un día de pago para cada uno — el monto de arriba se divide en partes iguales, y activa \"Inicia el presupuesto\" en el que comienza un nuevo período. Déjalo desactivado para ingresos irregulares."
+          }
+        }
+      }
+    },
     "— %@" : {
       "localizations" : {
         "en" : {
@@ -3618,22 +3746,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuenta en su categoría."
-          }
-        }
-      }
-    },
-    "Counts up to %lld day(s) early" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Counts up to %lld day(s) early"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuenta hasta %lld día(s) antes"
           }
         }
       }
@@ -11496,24 +11608,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se usa para definir los periodos de este presupuesto y para saber cuándo llega realmente este ingreso. Déjalo desactivado para ingresos irregulares."
-          }
-        }
-      }
-    },
-    "Used to define this budget's periods and to track when this income actually arrives. Paid more than once per period? Add a pay day for each — the amount above splits evenly across them. Leave off for irregular income." : {
-      "comment" : "A description of how pay schedules work.",
-      "isCommentAutoGenerated" : true,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Used to define this budget's periods and to track when this income actually arrives. Paid more than once per period? Add a pay day for each — the amount above splits evenly across them. Leave off for irregular income."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se usa para definir los periodos de este presupuesto y para saber cuándo llega realmente este ingreso. ¿Se paga más de una vez por período? Agrega un día de pago por cada uno — el monto de arriba se divide en partes iguales entre ellos. Déjalo desactivado para ingresos irregulares."
           }
         }
       }

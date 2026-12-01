@@ -50,6 +50,7 @@ nonisolated enum BudgetRESTMapping {
             }
             $0.isArchived = p.isArchived
             $0.needsReview = p.needsReview
+            $0.openEnded = !(p.endConfirmed ?? true)
         }
     }
 
@@ -137,26 +138,24 @@ nonisolated enum BudgetRESTMapping {
         }
     }
 
-    /// `anchorDate`/`earlyArrivalToleranceDays` have no proto equivalent —
-    /// same reason as `PersonPeriodSummary` below — REST-only, no proto field (issue #104). Carried
+    /// `anchorDate`/`startsPeriod` have no proto equivalent — same reason as
+    /// `PersonPeriodSummary` below — REST-only, no proto field (issue #104). Carried
     /// alongside the mapped `IncomeSource` rather than added to the
     /// generated type. `effectiveFrom`/`effectiveTo` are deliberately not
     /// carried here — server-computed, never sent by the client, and not
     /// needed for the Pay Schedule form.
     struct IncomeSchedule {
         let anchorDate: Date?
-        let earlyArrivalToleranceDays: Int32
+        /// This pay day is the one that starts a new period in a paydays budget.
+        let startsPeriod: Bool
         /// Whole-job setting, not per-payday (issue #104 weekend-adjustment
-        /// follow-up) — no proto equivalent either, same reasoning as the
-        /// two fields above. Defaults `true`, matching the entity's own
-        /// server-side default; explicit init (not the synthesized
-        /// memberwise one, which excludes a defaulted `let`) so every
-        /// pre-existing call site omitting it still compiles unchanged.
+        /// follow-up) — no proto equivalent either. Defaults `true`,
+        /// matching the entity's own server-side default.
         let adjustForWeekends: Bool
 
-        init(anchorDate: Date?, earlyArrivalToleranceDays: Int32, adjustForWeekends: Bool = true) {
+        init(anchorDate: Date?, startsPeriod: Bool = false, adjustForWeekends: Bool = true) {
             self.anchorDate = anchorDate
-            self.earlyArrivalToleranceDays = earlyArrivalToleranceDays
+            self.startsPeriod = startsPeriod
             self.adjustForWeekends = adjustForWeekends
         }
     }
@@ -164,7 +163,7 @@ nonisolated enum BudgetRESTMapping {
     static func incomeSchedule(from s: Components.Schemas.IncomeSource) -> IncomeSchedule {
         IncomeSchedule(
             anchorDate: s.anchorDate.flatMap { Google_Protobuf_Timestamp(restDate: $0)?.dateOnly },
-            earlyArrivalToleranceDays: s.earlyArrivalToleranceDays ?? 0,
+            startsPeriod: s.startsPeriod ?? false,
             adjustForWeekends: s.adjustForWeekends ?? true
         )
     }

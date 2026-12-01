@@ -13,6 +13,8 @@ struct BudgetSettingsSections: View {
     private static let saveFallback = String(localized: "Couldn't save this setting.", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
 
     var body: some View {
+        PeriodSettingsSection(budgetProfileID: budgetProfileID, authenticatedRESTClient: authenticatedRESTClient)
+
         // Carrying a closed period's ending balance forward — see
         // docs/features/carryover-balance.md.
         BudgetSettingToggleSection(

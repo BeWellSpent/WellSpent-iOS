@@ -21,7 +21,8 @@ final class AddEditIncomeViewModel {
     var personID: Int64
     var paymentFrequency: Wellspent_V1_RecurringType
     var beforeTax: Bool
-    var earlyArrivalToleranceDays: Int
+    /// Index into `payDates` of the pay day that starts a new period in a paydays budget; nil lets the app choose.
+    private(set) var startsPeriodIndex: Int?
 
     /// One entry per payday. Empty = no regular schedule (irregular income).
     /// A job paid out more than once per period (e.g. semi-monthly) has more
@@ -78,7 +79,7 @@ final class AddEditIncomeViewModel {
             paymentFrequency = .monthly
             beforeTax = false
             payDates = []
-            earlyArrivalToleranceDays = 0
+            startsPeriodIndex = nil
         case .edit(let job):
             let rows = IncomeJobGrouping.sortedRows(job.rows)
             let first = rows[0].source
@@ -90,13 +91,13 @@ final class AddEditIncomeViewModel {
             personID = first.budgetPersonID
             paymentFrequency = first.paymentFrequency
             beforeTax = first.beforeTax
-            earlyArrivalToleranceDays = Int(rows[0].schedule.earlyArrivalToleranceDays)
             let anchors = rows.compactMap(\.schedule.anchorDate)
             // Only treat this as a real schedule if every row actually has
             // one — a partial mix shouldn't happen by construction, but
             // falling back to "no schedule" rather than guessing is safer
             // than silently dropping a payday's date.
             payDates = (anchors.count == rows.count && !anchors.isEmpty) ? anchors : []
+            startsPeriodIndex = payDates.isEmpty ? nil : rows.firstIndex(where: \.schedule.startsPeriod)
         }
     }
 
@@ -104,6 +105,13 @@ final class AddEditIncomeViewModel {
     /// `DatePicker`s without `payDates` itself being publicly settable.
     func setHasPaySchedule(_ on: Bool) {
         payDates = on ? (payDates.isEmpty ? [Date()] : payDates) : []
+        if !on { startsPeriodIndex = nil }
+    }
+
+    /// At most one pay day starts the budget; turning another on moves the flag.
+    func setStartsPeriod(_ on: Bool, at index: Int) {
+        guard payDates.indices.contains(index) else { return }
+        if on { startsPeriodIndex = index } else if startsPeriodIndex == index { startsPeriodIndex = nil }
     }
 
     func setPayDateCount(_ newValue: Int) {
@@ -116,6 +124,7 @@ final class AddEditIncomeViewModel {
             }
         } else if clamped < payDates.count {
             payDates.removeLast(payDates.count - clamped)
+            if let flagged = startsPeriodIndex, flagged >= payDates.count { startsPeriodIndex = nil }
         }
     }
 
@@ -146,13 +155,13 @@ final class AddEditIncomeViewModel {
 
         let scheduled = showPayScheduleFields && hasPaySchedule
         let dates: [Date?] = scheduled ? payDates.sorted().map { Optional($0) } : [nil]
-        let tolerance: Int32 = scheduled ? Int32(earlyArrivalToleranceDays) : 0
+        let startingDate = scheduled ? startsPeriodIndex.flatMap { payDates.indices.contains($0) ? payDates[$0] : nil } : nil
         let amounts = MoneyInput.splitEvenly(units: amount.units, nanos: amount.nanos, count: dates.count)
 
         switch mode {
         case .add:
             for (date, part) in zip(dates, amounts) {
-                guard await createSource(anchorDate: date, toleranceDays: tolerance, amount: part) else { return false }
+                guard await createSource(anchorDate: date, startsPeriod: date != nil && date == startingDate, amount: part) else { return false }
             }
             return true
         case .edit(let job):
@@ -160,9 +169,9 @@ final class AddEditIncomeViewModel {
             for action in IncomeJobReconciliation.diff(existingCount: existingIDs.count, newDateCount: dates.count) {
                 switch action {
                 case .update(let existingIndex, let dateIndex):
-                    guard await updateSource(id: existingIDs[existingIndex], anchorDate: dates[dateIndex], toleranceDays: tolerance, amount: amounts[dateIndex]) else { return false }
+                    guard await updateSource(id: existingIDs[existingIndex], anchorDate: dates[dateIndex], startsPeriod: dates[dateIndex] != nil && dates[dateIndex] == startingDate, amount: amounts[dateIndex]) else { return false }
                 case .add(let dateIndex):
-                    guard await createSource(anchorDate: dates[dateIndex], toleranceDays: tolerance, amount: amounts[dateIndex]) else { return false }
+                    guard await createSource(anchorDate: dates[dateIndex], startsPeriod: dates[dateIndex] != nil && dates[dateIndex] == startingDate, amount: amounts[dateIndex]) else { return false }
                 case .delete(let existingIndex):
                     guard await deleteSource(id: existingIDs[existingIndex]) else { return false }
                 }
@@ -175,7 +184,7 @@ final class AddEditIncomeViewModel {
         .with { $0.units = amount.units; $0.nanos = amount.nanos; $0.currency = currencyCode }
     }
 
-    private func createSource(anchorDate: Date?, toleranceDays: Int32, amount: (units: Int64, nanos: Int32)) async -> Bool {
+    private func createSource(anchorDate: Date?, startsPeriod: Bool, amount: (units: Int64, nanos: Int32)) async -> Bool {
         let fallback = "Couldn't add that income source."
         do {
             let output = try await restClient.addIncomeSource(.init(
@@ -189,8 +198,8 @@ final class AddEditIncomeViewModel {
                     paymentFrequency: BudgetRESTMapping.restRecurringFrequency(from: paymentFrequency),
                     beforeTax: showBeforeTaxToggle && beforeTax,
                     anchorDate: anchorDate.map { Google_Protobuf_Timestamp(dateOnly: $0).restDateString },
-                    earlyArrivalToleranceDays: toleranceDays,
-                    adjustForWeekends: true
+                    adjustForWeekends: true,
+                    startsPeriod: startsPeriod
                 ))
             ))
             guard case .ok = output else {
@@ -204,7 +213,7 @@ final class AddEditIncomeViewModel {
         }
     }
 
-    private func updateSource(id: Int64, anchorDate: Date?, toleranceDays: Int32, amount: (units: Int64, nanos: Int32)) async -> Bool {
+    private func updateSource(id: Int64, anchorDate: Date?, startsPeriod: Bool, amount: (units: Int64, nanos: Int32)) async -> Bool {
         let fallback = "Couldn't update that income source."
         do {
             let output = try await restClient.updateIncomeSource(.init(
@@ -218,8 +227,8 @@ final class AddEditIncomeViewModel {
                     paymentFrequency: BudgetRESTMapping.restRecurringFrequency(from: paymentFrequency),
                     beforeTax: showBeforeTaxToggle && beforeTax,
                     anchorDate: anchorDate.map { Google_Protobuf_Timestamp(dateOnly: $0).restDateString },
-                    earlyArrivalToleranceDays: toleranceDays,
-                    adjustForWeekends: true
+                    adjustForWeekends: true,
+                    startsPeriod: startsPeriod
                 ))
             ))
             guard case .ok = output else {

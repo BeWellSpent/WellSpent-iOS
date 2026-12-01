@@ -45,7 +45,7 @@ nonisolated enum IncomeJobGrouping {
                 incomeType: source.incomeType,
                 paymentFrequency: source.paymentFrequency
             )
-            let row = Row(source: source, schedule: schedules[source.id] ?? BudgetRESTMapping.IncomeSchedule(anchorDate: nil, earlyArrivalToleranceDays: 0))
+            let row = Row(source: source, schedule: schedules[source.id] ?? BudgetRESTMapping.IncomeSchedule(anchorDate: nil))
             if buckets[key] == nil {
                 order.append(key)
                 buckets[key] = [row]
