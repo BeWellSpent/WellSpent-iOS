@@ -15,7 +15,10 @@ nonisolated enum ReportsRESTMapping {
     struct Period: Equatable {
         let id: String
         let start: Date
+        let end: Date
         let locked: Bool
+        /// Still under way, so its totals are partial.
+        var inProgress: Bool = false
         /// Spent; nil when locked.
         let amount: Wellspent_V1_Money?
         let percentOfIncome: Double?
@@ -46,6 +49,8 @@ nonisolated enum ReportsRESTMapping {
     struct Trends: Equatable {
         let periods: [Period]
         let movers: [Mover]
+        /// The latest finished period, which the movers describe.
+        var moversPeriodID: String? = nil
     }
 
     struct ScorecardPeriod: Equatable {
@@ -97,7 +102,8 @@ nonisolated enum ReportsRESTMapping {
     static func trends(from r: Components.Schemas.CategoryTrendsReport) -> Trends {
         Trends(
             periods: r.periods.map {
-                Period(id: $0.value1.budgetPeriodId, start: date($0.value1.startDate), locked: $0.value1.locked,
+                Period(id: $0.value1.budgetPeriodId, start: date($0.value1.startDate), end: date($0.value1.endDate), locked: $0.value1.locked,
+                       inProgress: $0.value2.inProgress ?? false,
                        amount: $0.value2.total.map(BudgetRESTMapping.money(from:)), percentOfIncome: $0.value2.totalPercentOfIncome,
                        categories: $0.value2.categories.map(categoryAmount(from:)),
                        flows: $0.value2.flows.map(flows(from:)))
@@ -105,7 +111,8 @@ nonisolated enum ReportsRESTMapping {
             movers: r.movers.map {
                 Mover(categoryID: $0.categoryId, current: BudgetRESTMapping.money(from: $0.current), average: BudgetRESTMapping.money(from: $0.average),
                       delta: BudgetRESTMapping.money(from: $0.delta), deltaPercentOfIncome: $0.deltaPercentOfIncome)
-            }
+            },
+            moversPeriodID: r.moversPeriodId
         )
     }
 

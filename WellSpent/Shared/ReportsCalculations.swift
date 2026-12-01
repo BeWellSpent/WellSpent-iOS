@@ -23,6 +23,27 @@ nonisolated enum ReportsCalculations {
         }
     }
 
+    /// A day inside the month a period mostly covers: its middle day. A paydays period like Oct 29 – Nov 25 is
+    /// November's, so it reads "Nov" — naming it by the month it starts in made it "Oct".
+    static func majorityMonthDate(start: Date, end: Date, calendar: Calendar = .current) -> Date {
+        let days = calendar.dateComponents([.day], from: start, to: end).day ?? 0
+        return calendar.date(byAdding: .day, value: days / 2, to: start) ?? start
+    }
+
+    /// Where a stacked column's total label sits: the top of its positive amounts. A negative amount draws
+    /// below zero, so anchoring the label to a category's own bar put it at the baseline whenever that
+    /// category was negative or last.
+    static func stackTop(_ values: [Double]) -> Double {
+        values.filter { $0 > 0 }.reduce(0, +)
+    }
+
+    /// Every category drawn in any column, biggest overall first; categories that only ever net to zero or below are skipped.
+    static func legendOrder(_ columns: [[(id: Int32, value: Double)]]) -> [Int32] {
+        var totals: [Int32: Double] = [:]
+        for column in columns { for entry in column { totals[entry.id, default: 0] += entry.value } }
+        return totals.filter { $0.value > 0 }.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map(\.key)
+    }
+
     static func isRangeLocked(_ range: Int, isPro: Bool) -> Bool {
         !isPro && range > freeMaxRange
     }

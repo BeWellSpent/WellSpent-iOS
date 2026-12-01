@@ -41,4 +41,34 @@ struct ReportsCalculationsTests {
         #expect(ReportsCalculations.isIncrease((80, 0)))
         #expect(!ReportsCalculations.isIncrease((-64, 0)))
     }
+
+    @Test("A period is named for the month it mostly covers")
+    func majorityMonth() {
+        let calendar = Calendar(identifier: .gregorian)
+        func month(_ startMonth: Int, _ startDay: Int, _ endMonth: Int, _ endDay: Int) -> Int {
+            let start = calendar.date(from: .init(year: 2026, month: startMonth, day: startDay))!
+            let end = calendar.date(from: .init(year: 2026, month: endMonth, day: endDay))!
+            return calendar.component(.month, from: ReportsCalculations.majorityMonthDate(start: start, end: end, calendar: calendar))
+        }
+        #expect(month(10, 29, 11, 25) == 11) // started in October, but November's budget
+        #expect(month(11, 26, 12, 31) == 12)
+        #expect(month(9, 29, 10, 28) == 10)
+        #expect(month(11, 1, 11, 30) == 11)
+    }
+
+    @Test("A column's total sits at the top of its positive amounts, whatever order or sign the categories come in")
+    func stackTop() {
+        #expect(ReportsCalculations.stackTop([300, 120, -250]) == 420)
+        #expect(ReportsCalculations.stackTop([-250]) == 0)
+        #expect(ReportsCalculations.stackTop([]) == 0)
+    }
+
+    @Test("The legend lists every category drawn in any column, biggest first, skipping ones that net to nothing")
+    func legendOrder() {
+        let order = ReportsCalculations.legendOrder([
+            [(id: 1, value: 100), (id: 2, value: 40)],
+            [(id: 2, value: 90), (id: 3, value: -250), (id: 4, value: 0)],
+        ])
+        #expect(order == [2, 1])
+    }
 }

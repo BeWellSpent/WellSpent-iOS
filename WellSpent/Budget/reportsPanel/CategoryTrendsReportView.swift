@@ -15,7 +15,7 @@ struct CategoryTrendsReportView: View {
                 if let current = report.periods.last(where: { $0.flows != nil }), let flows = current.flows {
                     FlowTotalsCard(
                         flows: flows,
-                        periodLabel: current.start.formatted(Date.FormatStyle().month(.wide).locale(Locale(identifier: viewModel.localeIdentifier))),
+                        periodLabel: periodName(current, wide: true) + (current.inProgress ? " · " + Self.soFar : ""),
                         currencyCode: viewModel.currencyCode,
                         localeIdentifier: viewModel.localeIdentifier
                     )
@@ -48,28 +48,36 @@ struct CategoryTrendsReportView: View {
             }
 
             let ghost = ghostHeight(report)
+            let names = Dictionary(uniqueKeysWithValues: report.periods.map { ($0.id, periodName($0)) })
             Chart {
                 ForEach(report.periods, id: \.id) { period in
-                    let label = monthLabel(period.start)
                     if period.locked {
                         // A locked period's amount is unknown: a ghost column at a share of the tallest real one.
-                        BarMark(x: .value("Period", label), y: .value("Amount", ghost))
+                        BarMark(x: .value("Period", period.id), y: .value("Amount", ghost))
                             .foregroundStyle(Color(.tertiarySystemFill))
                             .annotation(position: .overlay, alignment: .top) {
                                 Image(systemName: "lock.fill").font(.caption2).foregroundStyle(.secondary).padding(.top, 6)
                             }
                     } else {
-                        ForEach(Array(period.categories.enumerated()), id: \.element.categoryID) { index, category in
-                            let bar = BarMark(x: .value("Period", label), y: .value("Amount", value(category)))
+                        ForEach(period.categories, id: \.categoryID) { category in
+                            BarMark(x: .value("Period", period.id), y: .value("Amount", value(category)))
                                 .foregroundStyle(Color(hexString: viewModel.categoryColor(category.categoryID)))
-                            if index == period.categories.count - 1 {
-                                bar.annotation(position: .top) {
-                                    Text(totalLabel(period)).font(.caption2).foregroundStyle(.secondary).monospacedDigit()
-                                }
-                            } else {
-                                bar
-                            }
+                                .opacity(period.inProgress ? 0.55 : 1)
                         }
+                        // The total hangs off its own invisible point at the top of the stack, not off whichever
+                        // category happens to be last — that put it mid-column, or at the baseline, when that bar was small or negative.
+                        PointMark(x: .value("Period", period.id), y: .value("Total", ReportsCalculations.stackTop(period.categories.map(value))))
+                            .opacity(0)
+                            .annotation(position: .top, spacing: 2) {
+                                Text(totalLabel(period)).font(.caption2).foregroundStyle(.secondary).monospacedDigit()
+                            }
+                    }
+                }
+            }
+            .chartXAxis {
+                AxisMarks { mark in
+                    AxisValueLabel {
+                        if let id = mark.as(String.self) { Text(verbatim: names[id] ?? "") }
                     }
                 }
             }
@@ -77,6 +85,10 @@ struct CategoryTrendsReportView: View {
             .chartLegend(.hidden)
             .frame(height: 180)
             .accessibilityLabel(Text("Spending by period"))
+
+            if report.periods.contains(where: \.inProgress) {
+                Text("The lighter column is still in progress.").font(.caption).foregroundStyle(.secondary)
+            }
 
             legend(report)
 
@@ -86,8 +98,13 @@ struct CategoryTrendsReportView: View {
         }
     }
 
-    private func monthLabel(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle().month(.abbreviated).locale(Locale(identifier: viewModel.localeIdentifier)))
+    private static let soFar = String(localized: "so far", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
+
+    /// The month the period mostly covers ("Nov" for Oct 29 – Nov 25), not the month it starts in.
+    private func periodName(_ period: ReportsRESTMapping.Period, wide: Bool = false) -> String {
+        let date = ReportsCalculations.majorityMonthDate(start: period.start, end: period.end)
+        let style = Date.FormatStyle().locale(Locale(identifier: viewModel.localeIdentifier))
+        return date.formatted(wide ? style.month(.wide) : style.month(.abbreviated))
     }
 
     /// 60% of the tallest unlocked column, in whichever unit is showing.
@@ -111,9 +128,11 @@ struct CategoryTrendsReportView: View {
         return NSDecimalNumber(decimal: HomeOverviewCalculations.decimal(TransactionAmountFormatting.tuple(from: category.amount))).doubleValue
     }
 
+    /// Every category drawn in any column, biggest first — not just the newest period's, which is nearly empty when it has only begun.
     private func legend(_ report: ReportsRESTMapping.Trends) -> some View {
-        let ids = report.periods.last?.categories.map(\.categoryID) ?? []
-        return FlowLegend(items: ids.prefix(6).map { (viewModel.categoryName($0), viewModel.categoryColor($0)) })
+        let columns = report.periods.filter { !$0.locked }.map { $0.categories.map { (id: $0.categoryID, value: value($0)) } }
+        let ids = ReportsCalculations.legendOrder(columns)
+        return CategoryLegend(items: ids.map { (name: viewModel.categoryName($0), colorHex: viewModel.categoryColor($0)) })
     }
 
     @ViewBuilder
@@ -127,11 +146,11 @@ struct CategoryTrendsReportView: View {
                 ForEach(Array(report.movers.enumerated()), id: \.offset) { index, mover in
                     if index > 0 { Divider() }
                     Button {
-                        if let periodID = report.periods.last?.id {
+                        if let periodID = report.moversPeriodID ?? report.periods.last?.id {
                             drillDown = ReportDrillDown(periodID: periodID, categoryID: mover.categoryID)
                         }
                     } label: {
-                        moverRow(mover, currentMonth: report.periods.last.map { monthLabel($0.start) } ?? "")
+                        moverRow(mover, currentMonth: (report.periods.first { $0.id == report.moversPeriodID } ?? report.periods.last).map { periodName($0) } ?? "")
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("reportsMover_\(mover.categoryID)")
@@ -181,26 +200,22 @@ struct CategoryTrendsReportView: View {
     }
 }
 
-/// A wrapping row of colour dots and names.
-struct FlowLegend: View {
+/// Colour dot and name for every category in the chart, wrapping to as many rows as it takes.
+struct CategoryLegend: View {
     let items: [(name: String, colorHex: String)]
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) { entries }
-            VStack(alignment: .leading, spacing: 4) { entries }
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), alignment: .leading)], alignment: .leading, spacing: 6) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                HStack(spacing: 6) {
+                    ColorDotView(hex: item.colorHex, diameter: 8)
+                    Text(item.name).lineLimit(1)
+                }
+            }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
-        .accessibilityHidden(true)
-    }
-
-    private var entries: some View {
-        ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-            HStack(spacing: 6) {
-                ColorDotView(hex: item.colorHex, diameter: 8)
-                Text(item.name).lineLimit(1)
-            }
-        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("reportsCategoryLegend")
     }
 }
