@@ -1,6 +1,166 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Transfer included" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer included"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferencia incluida"
+          }
+        }
+      }
+    },
+    "Transfer excluded" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer excluded"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferencia excluida"
+          }
+        }
+      }
+    },
+    "Transfer deleted" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer deleted"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferencia eliminada"
+          }
+        }
+      }
+    },
+    "another account" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "another account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "otra cuenta"
+          }
+        }
+      }
+    },
+    "Moved to %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved to %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movido a %@"
+          }
+        }
+      }
+    },
+    "Not spending or income" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not spending or income"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ni gasto ni ingreso"
+          }
+        }
+      }
+    },
+    "Moved between my accounts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved between my accounts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movido entre mis cuentas"
+          }
+        }
+      }
+    },
+    "Transfers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferencias"
+          }
+        }
+      }
+    },
+    "Money moved between your own accounts, such as savings or a brokerage. Not spending and not income, in either direction." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money moved between your own accounts, such as savings or a brokerage. Not spending and not income, in either direction."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinero movido entre tus propias cuentas, como ahorros o una cuenta de inversión. Ni gasto ni ingreso, en ningún sentido."
+          }
+        }
+      }
+    },
+    "My accounts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My accounts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis cuentas"
+          }
+        }
+      }
+    },
     "so far" : {
       "localizations" : {
         "en" : {
@@ -12355,18 +12515,18 @@
         }
       }
     },
-    "Zelle, Venmo or a bank transfer. Counts toward its category, e.g. a friend paying you back for drinks lowers Eating Out. Moving money between your own accounts? Exclude it." : {
+    "Zelle, Venmo or a bank transfer. Counts toward its category, e.g. a friend paying you back for drinks lowers Eating Out. Moving money between your own accounts? Choose My accounts." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zelle, Venmo or a bank transfer. Counts toward its category, e.g. a friend paying you back for drinks lowers Eating Out. Moving money between your own accounts? Exclude it."
+            "value" : "Zelle, Venmo or a bank transfer. Counts toward its category, e.g. a friend paying you back for drinks lowers Eating Out. Moving money between your own accounts? Choose My accounts."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zelle, Venmo o una transferencia bancaria. Cuenta en su categoría: por ejemplo, un amigo que te devuelve las bebidas reduce Comer fuera. ¿Mueves dinero entre tus propias cuentas? Exclúyela."
+            "value" : "Zelle, Venmo o una transferencia bancaria. Cuenta en su categoría: por ejemplo, un amigo que te devuelve las bebidas reduce Comer fuera. ¿Mueves dinero entre tus propias cuentas? Elige Mis cuentas."
           }
         }
       }

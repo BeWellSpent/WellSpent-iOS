@@ -43,6 +43,8 @@ struct PaymentsListView: View {
     var reviewViewModel: TransactionReviewViewModel? = nil
     let canEdit: Bool
     let searchQuery: String
+    /// Which flow this tab lists: card payments, or money moved between the person's own accounts.
+    var flow: TransactionFlowKind = .payment
     /// See `TransactionsViewModel.onDataChanged`.
     var onDataChanged: () -> Void = {}
 
@@ -58,6 +60,8 @@ struct PaymentsListView: View {
     /// Pair groups whose two legs are showing.
     @State private var expandedPairIDs: Set<String> = []
 
+    private var isTransfers: Bool { flow == .ownTransfer }
+
     var body: some View {
         Group {
             if let viewModel {
@@ -66,7 +70,7 @@ struct PaymentsListView: View {
                 ProgressView()
             }
         }
-        .navigationTitle("Payments")
+        .navigationTitle(isTransfers ? String(localized: "Transfers", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale) : String(localized: "Payments", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale))
         .task {
             if viewModel == nil {
                 viewModel = TransactionsViewModel(
@@ -107,7 +111,7 @@ struct PaymentsListView: View {
         let reviews = reviewViewModel?.reviews ?? []
         // Pairing runs on every payment row so search never changes which rows pair up
         // (or the total); a group shows when any of its legs matches the search.
-        let visibleGroups = viewModel.paymentGroups(reviews: reviews).filter { group in
+        let visibleGroups = viewModel.flowGroups(flow, reviews: reviews).filter { group in
             // Optimistically hidden during a swipe-delete's undo window.
             !group.transactions.contains { pendingDeleteIDs.contains($0.id) }
                 && !TransactionFiltering.apply(
@@ -162,7 +166,7 @@ struct PaymentsListView: View {
                 currencyCode: currencyCode,
                 categories: viewModel.categories,
                 paymentMethods: viewModel.paymentMethods,
-                defaultFlow: .payment,
+                defaultFlow: flow,
                 restClient: authenticatedRESTClient
             ) { transaction in
                 viewModel.addTransaction(transaction)
@@ -283,7 +287,9 @@ struct PaymentsListView: View {
 
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
-                if let card {
+                if isTransfers {
+                    Text("Moved to \(card ?? String(localized: "another account", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale))")
+                } else if let card {
                     Text("Payment to \(card)")
                 } else {
                     Text("Card payment")
@@ -360,10 +366,10 @@ struct PaymentsListView: View {
     /// that property's own doc comment), so there's no new arithmetic here.
     private func summaryCard(viewModel: TransactionsViewModel, reviews: [Wellspent_V1_TransactionReview]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Payments this period")
+            Text(isTransfers ? String(localized: "Moved between my accounts", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale) : String(localized: "Payments this period", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale))
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Text(viewModel.paymentsTotalText(reviews: reviews))
+            Text(isTransfers ? viewModel.ownTransfersTotalText(reviews: reviews) : viewModel.paymentsTotalText(reviews: reviews))
                 .font(.title2.bold())
                 .accessibilityIdentifier("paymentsTotal")
         }
@@ -432,7 +438,7 @@ struct PaymentsListView: View {
         let ids = group.transactions.map(\.id)
         pendingDeleteIDs.formUnion(ids)
         Self.logger.info("staged delete payment pair transactionIDs=\(ids.joined(separator: ","), privacy: .public)")
-        let message = String(localized: "Payment deleted", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
+        let message = isTransfers ? String(localized: "Transfer deleted", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale) : String(localized: "Payment deleted", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
         toastState.show(
             message,
             onUndo: { pendingDeleteIDs.subtract(ids) },
@@ -447,9 +453,12 @@ struct PaymentsListView: View {
         Task {
             await setExcluded(ids: ids, to: shouldExclude, viewModel: viewModel)
             Self.logger.info("toggled excluded payment pair transactionIDs=\(ids.joined(separator: ","), privacy: .public) isExcluded=\(shouldExclude, privacy: .public)")
-            let message = shouldExclude
-                ? String(localized: "Payment excluded", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
-                : String(localized: "Payment included", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
+            let message = switch (isTransfers, shouldExclude) {
+            case (false, true): String(localized: "Payment excluded", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
+            case (false, false): String(localized: "Payment included", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
+            case (true, true): String(localized: "Transfer excluded", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
+            case (true, false): String(localized: "Transfer included", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
+            }
             toastState.show(message, onUndo: {
                 Task { await setExcluded(ids: ids, to: !shouldExclude, viewModel: viewModel) }
             })

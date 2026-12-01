@@ -21,6 +21,7 @@ struct TransactionFlowTag: View {
         switch flow {
         case .refund: .green
         case .transfer: .blue
+        case .ownTransfer: .teal
         case .income, .payment, .spend: .secondary
         }
     }

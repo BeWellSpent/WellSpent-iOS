@@ -516,6 +516,11 @@
       "changeType": "fixed",
       "summaryEn": "Reports: each column's total now sits on top of its bar instead of drifting to the middle, the legend lists every category in the chart, periods are named for the month they mostly cover, a period still in progress is shown lighter, and Biggest movers compare the latest finished period.",
       "summaryEs": "Reportes: el total de cada columna ahora queda encima de su barra en lugar de moverse al centro, la leyenda muestra todas las categorías del gráfico, los períodos llevan el nombre del mes que más abarcan, un período en curso se ve más claro, y los mayores cambios comparan el último período terminado."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "New \"My accounts\" kind for money moved between your own accounts (savings, a brokerage): it isn't spending or income, in either direction. Mark a transaction when you add or edit it, and find them all in the new Transfers tab, where matching legs show as one row. Reports shows them as \"Moved between my accounts\".",
+      "summaryEs": "Nuevo tipo \"Mis cuentas\" para el dinero movido entre tus propias cuentas (ahorros, inversión): no es gasto ni ingreso, en ningún sentido. Márcalo al agregar o editar una transacción y encuéntralas todas en la nueva pestaña Transferencias, donde las partes que coinciden se ven como una sola fila. Reportes las muestra como \"Movido entre mis cuentas\"."
     }
   ]
 }

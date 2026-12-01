@@ -43,6 +43,7 @@ struct BudgetDetailView: View {
         case overview
         case transactions
         case payments
+        case transfers
 
         var title: String {
             let locale = AppLanguageStore.currentLocale
@@ -50,6 +51,7 @@ struct BudgetDetailView: View {
             case .overview: return String(localized: "Overview", bundle: AppLanguageStore.currentBundle, locale: locale)
             case .transactions: return String(localized: "Transactions", bundle: AppLanguageStore.currentBundle, locale: locale)
             case .payments: return String(localized: "Payments", bundle: AppLanguageStore.currentBundle, locale: locale)
+            case .transfers: return String(localized: "Transfers", bundle: AppLanguageStore.currentBundle, locale: locale)
             }
         }
     }
@@ -373,7 +375,7 @@ struct BudgetDetailView: View {
                     )
                 }
             }
-            if overviewSelectedSubTab == .transactions || overviewSelectedSubTab == .payments {
+            if overviewSelectedSubTab == .transactions || overviewSelectedSubTab == .payments || overviewSelectedSubTab == .transfers {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         isTransactionsSearchVisible.toggle()
@@ -546,12 +548,13 @@ struct BudgetDetailView: View {
                 Text(OverviewSubTab.overview.title).tag(OverviewSubTab.overview)
                 Text(OverviewSubTab.transactions.title).tag(OverviewSubTab.transactions)
                 Text(OverviewSubTab.payments.title).tag(OverviewSubTab.payments)
+                Text(OverviewSubTab.transfers.title).tag(OverviewSubTab.transfers)
             }
             .pickerStyle(.segmented)
             .padding([.horizontal, .top])
             .accessibilityIdentifier("overviewSubTabPicker")
 
-            if isTransactionsSearchVisible && (overviewSelectedSubTab == .transactions || overviewSelectedSubTab == .payments) {
+            if isTransactionsSearchVisible && (overviewSelectedSubTab == .transactions || overviewSelectedSubTab == .payments || overviewSelectedSubTab == .transfers) {
                 transactionsSearchField
             }
 
@@ -562,7 +565,9 @@ struct BudgetDetailView: View {
                 case .transactions:
                     transactionsSubTabContent(viewModel: viewModel)
                 case .payments:
-                    paymentsSubTabContent(viewModel: viewModel)
+                    paymentsSubTabContent(viewModel: viewModel, flow: .payment)
+                case .transfers:
+                    paymentsSubTabContent(viewModel: viewModel, flow: .ownTransfer)
                 }
             }
             .frame(maxHeight: .infinity)
@@ -633,7 +638,7 @@ struct BudgetDetailView: View {
     }
 
     @ViewBuilder
-    private func paymentsSubTabContent(viewModel: BudgetDetailViewModel) -> some View {
+    private func paymentsSubTabContent(viewModel: BudgetDetailViewModel, flow: TransactionFlowKind) -> some View {
         if let authenticatedRESTClient, let period = viewModel.currentPeriod, !period.id.isEmpty {
             PaymentsListView(
                 budgetPeriodID: period.id,
@@ -643,14 +648,15 @@ struct BudgetDetailView: View {
                 localeIdentifier: localeIdentifier,
                 periods: viewModel.periods,
                 isAddTransactionPresented: $isAddTransactionPresented,
-                isActive: selectedSection == .home && overviewSelectedSubTab == .payments,
+                isActive: selectedSection == .home && overviewSelectedSubTab == (flow == .payment ? .payments : .transfers),
                 reviewViewModel: reviewViewModel,
                 canEdit: viewModel.canEdit,
                 searchQuery: transactionsSearchQuery,
+                flow: flow,
                 onDataChanged: { Task { await overviewViewModel?.load() } }
             )
             // Same reason as planContent's — see there.
-            .id("\(period.id)|\(focusedViewToken)")
+            .id("\(period.id)|\(focusedViewToken)|\(flow.rawValue)")
         } else {
             ProgressView()
         }
