@@ -256,10 +256,11 @@ final class TransactionsViewModel {
         return body.fixedExpenses.map(BudgetRESTMapping.fixedExpense(from:))
     }
 
-    /// Card payments are their own tab (issue #76), identified by their flow
-    /// (#118); loan payments and transfers are other flows and stay in Variable.
-    private static func isCardPayment(_ transaction: Wellspent_V1_Transaction) -> Bool {
-        TransactionFlowKind.of(transaction) == .payment
+    /// Card payments (issue #76) and moves between the person's own accounts each have their own tab,
+    /// identified by their flow (#118); every other transfer stays in Variable.
+    private static func hasOwnTab(_ transaction: Wellspent_V1_Transaction) -> Bool {
+        let flow = TransactionFlowKind.of(transaction)
+        return flow == .payment || flow == .ownTransfer
     }
 
     /// Excludes Fixed occurrences settled by a confirmed match (issue #97:
@@ -267,19 +268,38 @@ final class TransactionsViewModel {
     /// card-payment rows, which now live on their own tab (issue #76).
     func visibleTransactions(reviews: [Wellspent_V1_TransactionReview]) -> [Wellspent_V1_Transaction] {
         let confirmedFixedIDs = TransactionReviewMatching.confirmedFixedTransactionIDs(reviews)
-        return transactions.filter { !confirmedFixedIDs.contains($0.id) && !Self.isCardPayment($0) }
+        return transactions.filter { !confirmedFixedIDs.contains($0.id) && !Self.hasOwnTab($0) }
     }
 
-    /// Card-payment rows, carved out of `visibleTransactions` above.
-    func paymentTransactions(reviews: [Wellspent_V1_TransactionReview]) -> [Wellspent_V1_Transaction] {
+    /// Rows of one flow, carved out of `visibleTransactions` above.
+    func flowTransactions(_ flow: TransactionFlowKind, reviews: [Wellspent_V1_TransactionReview]) -> [Wellspent_V1_Transaction] {
         let confirmedFixedIDs = TransactionReviewMatching.confirmedFixedTransactionIDs(reviews)
-        return transactions.filter { !confirmedFixedIDs.contains($0.id) && Self.isCardPayment($0) }
+        return transactions.filter { !confirmedFixedIDs.contains($0.id) && TransactionFlowKind.of($0) == flow }
     }
 
-    /// One entry per card payment: the outflow and its matching inflow folded together,
-    /// or a lone row when nothing matched.
+    func paymentTransactions(reviews: [Wellspent_V1_TransactionReview]) -> [Wellspent_V1_Transaction] {
+        flowTransactions(.payment, reviews: reviews)
+    }
+
+    /// One entry per move: the outflow and its matching inflow folded together (a card payment, or money
+    /// between the person's own accounts), or a lone row when nothing matched.
+    func flowGroups(_ flow: TransactionFlowKind, reviews: [Wellspent_V1_TransactionReview]) -> [PaymentPairing.Group] {
+        PaymentPairing.group(flowTransactions(flow, reviews: reviews), methodName: { [self] in paymentMethodName(for: $0) })
+    }
+
     func paymentGroups(reviews: [Wellspent_V1_TransactionReview]) -> [PaymentPairing.Group] {
-        PaymentPairing.group(paymentTransactions(reviews: reviews), methodName: { [self] in paymentMethodName(for: $0) })
+        flowGroups(.payment, reviews: reviews)
+    }
+
+    /// Money moved between the person's own accounts this period, each move once: the larger of what left
+    /// and what arrived, like the Reports card — a leg whose other account isn't linked has no partner.
+    func ownTransfersTotalText(reviews: [Wellspent_V1_TransactionReview]) -> String {
+        let legs = flowTransactions(.ownTransfer, reviews: reviews).filter { !$0.isExcluded }
+        let out = legs.filter { !TransactionAmountFormatting.isReceived(units: $0.amount.units, nanos: $0.amount.nanos) }.map { TransactionAmountFormatting.tuple(from: $0.amount) }
+        let into = legs.filter { TransactionAmountFormatting.isReceived(units: $0.amount.units, nanos: $0.amount.nanos) }.map { (units: -$0.amount.units, nanos: -$0.amount.nanos) }
+        let sums = [TransactionAmountFormatting.sum(out), TransactionAmountFormatting.sum(into)]
+        let larger = sums.max { HomeOverviewCalculations.decimal($0) < HomeOverviewCalculations.decimal($1) } ?? (units: 0, nanos: 0)
+        return MoneyFormatting.format(units: larger.units, nanos: larger.nanos, currencyCode: currencyCode, localeIdentifier: localeIdentifier)
     }
 
     /// Net paid this period: a paired payment counts once, every other row keeps its sign

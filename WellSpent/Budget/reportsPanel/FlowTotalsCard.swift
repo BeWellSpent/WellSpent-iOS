@@ -31,6 +31,9 @@ struct FlowTotalsCard: View {
                 line(Text("Spent"), sub: nil, flows.spent, .outbound, icon: "arrow.up")
                 line(Text("Transfers out"), sub: nil, flows.transfersOut, .outbound, icon: "arrow.left.arrow.right")
                 line(Text("Paid to cards"), sub: Text("Already counted as spending"), flows.paidToCards, .card, icon: "creditcard")
+                if let moved = flows.ownTransfers, moved.units != 0 || moved.nanos != 0 {
+                    line(Text("Moved between my accounts"), sub: Text("Not spending or income"), moved, .card, icon: "arrow.left.arrow.right")
+                }
             }
         }
         .accessibilityElement(children: .contain)

@@ -2,9 +2,11 @@ import Foundation
 import WellSpentAPI
 
 /// What a transaction is, separate from its category (docs/features/transaction-flow.md).
-/// Income and payment never count as spending; spend, refund and transfer do, signed.
+/// Income, payment and own transfers (money moved between the person's own accounts) never count as
+/// spending; spend, refund and transfer do, signed.
 nonisolated enum TransactionFlowKind: String, CaseIterable {
     case spend, refund, income, transfer, payment
+    case ownTransfer = "own_transfer"
 
     /// The server always sends a flow; an older row without one reads by its sign.
     static func of(_ transaction: Wellspent_V1_Transaction) -> TransactionFlowKind {
@@ -12,7 +14,7 @@ nonisolated enum TransactionFlowKind: String, CaseIterable {
             ?? (TransactionAmountFormatting.isReceived(units: transaction.amount.units, nanos: transaction.amount.nanos) ? .refund : .spend)
     }
 
-    var countsAsSpending: Bool { self != .income && self != .payment }
+    var countsAsSpending: Bool { self != .income && self != .payment && self != .ownTransfer }
 
     var categoryRequired: Bool { self == .spend || self == .refund }
 
@@ -21,7 +23,7 @@ nonisolated enum TransactionFlowKind: String, CaseIterable {
 
     /// The "What was it?" chips for a direction. Payment is chosen from the Payments tab instead.
     static func choices(moneyIn: Bool) -> [TransactionFlowKind] {
-        moneyIn ? [.refund, .income, .transfer] : [.spend, .transfer]
+        moneyIn ? [.refund, .income, .transfer, .ownTransfer] : [.spend, .transfer, .ownTransfer]
     }
 
     /// A fixed expense is always money going out.
@@ -29,7 +31,7 @@ nonisolated enum TransactionFlowKind: String, CaseIterable {
 
     /// Keeps a flow that still fits the direction; otherwise the direction's first choice.
     static func fitting(_ flow: TransactionFlowKind, moneyIn: Bool) -> TransactionFlowKind {
-        if flow == .payment || choices(moneyIn: moneyIn).contains(flow) { return flow }
+        if flow == .payment || choices(moneyIn: moneyIn).contains(flow) { return flow }  // own transfers fit either direction
         return choices(moneyIn: moneyIn)[0]
     }
 
@@ -40,6 +42,7 @@ nonisolated enum TransactionFlowKind: String, CaseIterable {
         case .income: String(localized: "Income", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
         case .transfer: String(localized: "Transfer", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
         case .payment: String(localized: "Payment", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
+        case .ownTransfer: String(localized: "My accounts", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
         }
     }
 
@@ -52,9 +55,11 @@ nonisolated enum TransactionFlowKind: String, CaseIterable {
         case .income:
             String(localized: "A paycheck or other income. Shows as income, never as spending.", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
         case .transfer:
-            String(localized: "Zelle, Venmo or a bank transfer. Counts toward its category, e.g. a friend paying you back for drinks lowers Eating Out. Moving money between your own accounts? Exclude it.", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
+            String(localized: "Zelle, Venmo or a bank transfer. Counts toward its category, e.g. a friend paying you back for drinks lowers Eating Out. Moving money between your own accounts? Choose My accounts.", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
         case .payment:
             String(localized: "Paying off a card. Not counted as spending; the purchases already were.", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
+        case .ownTransfer:
+            String(localized: "Money moved between your own accounts, such as savings or a brokerage. Not spending and not income, in either direction.", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
         }
     }
 

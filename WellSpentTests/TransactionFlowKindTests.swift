@@ -15,15 +15,23 @@ struct TransactionFlowKindTests {
         #expect(TransactionFlowKind.of(tx(flow: "", units: 10)) == .spend)
     }
 
-    @Test("only income and payment are left out of spending")
+    @Test("income, payments and moves between your own accounts are left out of spending")
     func countsAsSpending() {
-        #expect(TransactionFlowKind.allCases.filter { !$0.countsAsSpending } == [.income, .payment])
+        #expect(TransactionFlowKind.allCases.filter { !$0.countsAsSpending } == [.income, .payment, .ownTransfer])
+    }
+
+    @Test("the server's own_transfer flow reads as moved between my accounts, in either direction")
+    func ownTransfer() {
+        #expect(TransactionFlowKind.of(tx(flow: "own_transfer", units: 500)) == .ownTransfer)
+        #expect(TransactionFlowKind.of(tx(flow: "own_transfer", units: -500)) == .ownTransfer)
+        #expect(TransactionFlowKind.fitting(.ownTransfer, moneyIn: true) == .ownTransfer)
+        #expect(TransactionFlowKind.fitting(.ownTransfer, moneyIn: false) == .ownTransfer)
     }
 
     @Test("chips per direction; payment is kept, never offered")
     func choices() {
-        #expect(TransactionFlowKind.choices(moneyIn: false) == [.spend, .transfer])
-        #expect(TransactionFlowKind.choices(moneyIn: true) == [.refund, .income, .transfer])
+        #expect(TransactionFlowKind.choices(moneyIn: false) == [.spend, .transfer, .ownTransfer])
+        #expect(TransactionFlowKind.choices(moneyIn: true) == [.refund, .income, .transfer, .ownTransfer])
         #expect(TransactionFlowKind.fitting(.payment, moneyIn: true) == .payment)
         #expect(TransactionFlowKind.fitting(.spend, moneyIn: true) == .refund)
     }

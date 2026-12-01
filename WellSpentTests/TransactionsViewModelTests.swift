@@ -192,4 +192,43 @@ struct TransactionsViewModelTests {
         #expect(viewModel.savedText.contains("150"))
         #expect(!viewModel.isOverBudget)
     }
+
+    private func move(id: String, units: Int64, method: String, flow: String = "own_transfer", excluded: Bool = false) -> Wellspent_V1_Transaction {
+        .with {
+            $0.id = id
+            $0.flow = flow
+            $0.paymentMethodID = method
+            $0.isExcluded = excluded
+            $0.amount = .with { $0.units = units; $0.currency = "USD" }
+        }
+    }
+
+    @Test("moves between your own accounts have their own bucket and leave Variable")
+    func ownTransfersHaveTheirOwnBucket() {
+        let viewModel = makeViewModel()
+        viewModel.setStateForTesting(
+            transactions: [move(id: "out", units: 500, method: "checking"), move(id: "in", units: -500, method: "savings"), move(id: "zelle", units: 40, method: "checking", flow: "transfer")],
+            categories: []
+        )
+
+        #expect(viewModel.flowTransactions(.ownTransfer, reviews: []).map(\.id).sorted() == ["in", "out"])
+        #expect(viewModel.visibleTransactions(reviews: []).map(\.id) == ["zelle"])
+        #expect(viewModel.paymentTransactions(reviews: []).isEmpty)
+    }
+
+    @Test("the moved total counts a paired move once and a half-seen move by its own leg")
+    func ownTransfersTotal() {
+        let viewModel = makeViewModel()
+        viewModel.setStateForTesting(
+            transactions: [
+                move(id: "out", units: 500, method: "checking"), move(id: "in", units: -500, method: "savings"),
+                move(id: "half", units: -250, method: "savings"),
+                move(id: "skipped", units: 900, method: "checking", excluded: true),
+            ],
+            categories: []
+        )
+
+        // 500 out, 750 in: the larger side, as Reports does.
+        #expect(viewModel.ownTransfersTotalText(reviews: []) == "$750.00")
+    }
 }
