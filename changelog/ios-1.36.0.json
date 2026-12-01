@@ -511,6 +511,11 @@
       "changeType": "changed",
       "summaryEn": "Expanding a bank transaction matched to a fixed bill now shows that bill's date, so you can tell which month's bill it settled when a period holds two.",
       "summaryEs": "Al expandir una transacción del banco asociada a un gasto fijo ahora se ve la fecha de ese gasto, para saber qué mes saldó cuando un período tiene dos."
+    },
+    {
+      "changeType": "fixed",
+      "summaryEn": "Reports: each column's total now sits on top of its bar instead of drifting to the middle, the legend lists every category in the chart, periods are named for the month they mostly cover, a period still in progress is shown lighter, and Biggest movers compare the latest finished period.",
+      "summaryEs": "Reportes: el total de cada columna ahora queda encima de su barra en lugar de moverse al centro, la leyenda muestra todas las categorías del gráfico, los períodos llevan el nombre del mes que más abarcan, un período en curso se ve más claro, y los mayores cambios comparan el último período terminado."
     }
   ]
 }
