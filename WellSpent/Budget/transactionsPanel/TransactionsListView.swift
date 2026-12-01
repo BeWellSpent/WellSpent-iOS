@@ -756,7 +756,8 @@ struct TransactionsListView: View {
             // still lives in Plan's Fixed Expenses tab (issue #97).
             if isExpanded, let matchedFixed {
                 HStack {
-                    Text(matchedFixed.name)
+                    // The date says which occurrence this is when a long period holds several of the same bill.
+                    Text("\(matchedFixed.name) · \(matchedFixed.date.dateOnly.formatted(Date.FormatStyle(locale: Locale(identifier: localeIdentifier)).month(.abbreviated).day()))")
                         .font(.caption)
                     Spacer()
                     Text(MoneyFormatting.format(
