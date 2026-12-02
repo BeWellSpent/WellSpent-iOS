@@ -178,4 +178,21 @@ struct AddEditTransactionViewModelTests {
         let viewModel = makeViewModel(mode: .edit(transaction))
         #expect(viewModel.canSubmit)
     }
+
+    @Test("an existing transaction can be marked as a payment, and a payment can be changed back")
+    func paymentIsEditableBothWays() {
+        let spend = Wellspent_V1_Transaction.with { $0.id = "tx-1"; $0.paymentMethodID = "pm-1"; $0.flow = "spend"; $0.amount = .with { $0.units = 25 } }
+        let viewModel = makeViewModel(mode: .edit(spend))
+        #expect(TransactionFlowKind.choices(moneyIn: viewModel.isReceived).contains(.payment))
+        viewModel.flow = .payment
+        #expect(viewModel.flow == .payment)
+        viewModel.isReceived = true
+        #expect(viewModel.flow == .payment)  // a card payment fits money in on the card side too
+
+        let payment = Wellspent_V1_Transaction.with { $0.id = "tx-2"; $0.paymentMethodID = "pm-1"; $0.flow = "payment"; $0.amount = .with { $0.units = 25 } }
+        let editing = makeViewModel(mode: .edit(payment))
+        #expect(editing.flow == .payment)
+        editing.flow = .spend
+        #expect(editing.flow == .spend)
+    }
 }

@@ -28,11 +28,13 @@ struct TransactionFlowKindTests {
         #expect(TransactionFlowKind.fitting(.ownTransfer, moneyIn: false) == .ownTransfer)
     }
 
-    @Test("chips per direction; payment is kept, never offered")
+    @Test("every flow that fits a direction is offered, payment and My accounts in both")
     func choices() {
-        #expect(TransactionFlowKind.choices(moneyIn: false) == [.spend, .transfer, .ownTransfer])
-        #expect(TransactionFlowKind.choices(moneyIn: true) == [.refund, .income, .transfer, .ownTransfer])
+        #expect(TransactionFlowKind.choices(moneyIn: false) == [.spend, .transfer, .payment, .ownTransfer])
+        #expect(TransactionFlowKind.choices(moneyIn: true) == [.refund, .income, .transfer, .payment, .ownTransfer])
         #expect(TransactionFlowKind.fitting(.payment, moneyIn: true) == .payment)
+        #expect(TransactionFlowKind.fitting(.payment, moneyIn: false) == .payment)
         #expect(TransactionFlowKind.fitting(.spend, moneyIn: true) == .refund)
+        #expect(TransactionFlowKind.fitting(.income, moneyIn: false) == .spend)
     }
 }

@@ -521,6 +521,11 @@
       "changeType": "added",
       "summaryEn": "New \"My accounts\" kind for money moved between your own accounts (savings, a brokerage): it isn't spending or income, in either direction. Mark a transaction when you add or edit it, and find them all in the new Transfers tab, where matching legs show as one row. Reports shows them as \"Moved between my accounts\".",
       "summaryEs": "Nuevo tipo \"Mis cuentas\" para el dinero movido entre tus propias cuentas (ahorros, inversión): no es gasto ni ingreso, en ningún sentido. Márcalo al agregar o editar una transacción y encuéntralas todas en la nueva pestaña Transferencias, donde las partes que coinciden se ven como una sola fila. Reportes las muestra como \"Movido entre mis cuentas\"."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "You can now mark any transaction as a card payment (or change one back) when you add or edit it, the same way as Refund, Income, Transfer and My accounts.",
+      "summaryEs": "Ahora puedes marcar cualquier transacción como pago de tarjeta (o cambiarla de nuevo) al agregarla o editarla, igual que Reembolso, Ingreso, Transferencia y Mis cuentas."
     }
   ]
 }
