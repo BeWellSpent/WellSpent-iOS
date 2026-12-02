@@ -32,6 +32,8 @@ struct TransactionFlowChips: View {
                 } label: {
                     Text(kind.label)
                         .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .foregroundStyle(selected ? Color.accentColor : .primary)
                         .background(selected ? Color.accentColor.opacity(0.12) : Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))

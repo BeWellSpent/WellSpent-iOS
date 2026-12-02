@@ -21,9 +21,10 @@ nonisolated enum TransactionFlowKind: String, CaseIterable {
     /// Whether a row without a category should prompt for one: everything that counts toward a category.
     var categoryExpected: Bool { countsAsSpending }
 
-    /// The "What was it?" chips for a direction. Payment is chosen from the Payments tab instead.
+    /// The "What was it?" chips for a direction. Payment and My accounts fit either way: a card payment
+    /// is money out of the bank and money in on the card, and a move between own accounts is both.
     static func choices(moneyIn: Bool) -> [TransactionFlowKind] {
-        moneyIn ? [.refund, .income, .transfer, .ownTransfer] : [.spend, .transfer, .ownTransfer]
+        moneyIn ? [.refund, .income, .transfer, .payment, .ownTransfer] : [.spend, .transfer, .payment, .ownTransfer]
     }
 
     /// A fixed expense is always money going out.
@@ -31,8 +32,7 @@ nonisolated enum TransactionFlowKind: String, CaseIterable {
 
     /// Keeps a flow that still fits the direction; otherwise the direction's first choice.
     static func fitting(_ flow: TransactionFlowKind, moneyIn: Bool) -> TransactionFlowKind {
-        if flow == .payment || choices(moneyIn: moneyIn).contains(flow) { return flow }  // own transfers fit either direction
-        return choices(moneyIn: moneyIn)[0]
+        choices(moneyIn: moneyIn).contains(flow) ? flow : choices(moneyIn: moneyIn)[0]
     }
 
     var label: String {

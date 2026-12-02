@@ -107,12 +107,8 @@ struct AddEditTransactionView: View {
         }
     }
 
-    /// A card payment (added from the Payments tab) shows only its explanation.
     private var flowSection: some View {
-        TransactionFlowChips(
-            choices: viewModel.flow == .payment ? [.payment] : TransactionFlowKind.choices(moneyIn: viewModel.isReceived),
-            selection: $viewModel.flow
-        )
+        TransactionFlowChips(choices: TransactionFlowKind.choices(moneyIn: viewModel.isReceived), selection: $viewModel.flow)
     }
 
     /// One merged section — name, category, payment method, date, recurring —
