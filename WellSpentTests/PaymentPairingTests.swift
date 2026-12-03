@@ -101,4 +101,26 @@ struct PaymentPairingTests {
         #expect(groups[0].netAmount.units == -65)
         #expect(groups[0].netAmount.nanos == -40_000_000)
     }
+    @Test("a lone row on a card counts as paid, and money coming back on a non-card account subtracts")
+    func paidAmountOfLoneRows() {
+        let cardArrival = PaymentPairing.group([tx("card", units: -290, method: "costco", day: 2)])[0]
+        #expect(cardArrival.paidAmount(isCreditMethod: { $0 == "costco" }).units == 290)
+
+        let comingBack = PaymentPairing.group([tx("back", units: -40, method: "checking", day: 2)])[0]
+        #expect(comingBack.paidAmount(isCreditMethod: { $0 == "costco" }).units == -40)
+
+        let lonePayment = PaymentPairing.group([tx("out", units: 200, method: "checking", day: 2)])[0]
+        #expect(lonePayment.paidAmount(isCreditMethod: { $0 == "costco" }).units == 200)
+    }
+
+    @Test("a pair is one payment at the amount that left the paying account")
+    func paidAmountOfAPair() {
+        let group = PaymentPairing.group([
+            tx("out", units: 300, method: "checking", day: 1),
+            tx("in", units: -300, method: "visa", day: 3),
+        ])[0]
+
+        #expect(group.isPair)
+        #expect(group.paidAmount(isCreditMethod: { $0 == "visa" }).units == 300)
+    }
 }

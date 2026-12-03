@@ -90,33 +90,12 @@ struct HomePersonCard: View {
                     }
                     .accessibilityIdentifier("homePersonLeftAfterBills_\(person.userName)")
                 }
-
-                // Informational: how this period's card charges compare with what was paid toward them. Never part of "left".
-                if let cards = Calc.cardsLine(
-                    charged: summary.cardsCharged.map(TransactionAmountFormatting.tuple(from:)),
-                    paid: summary.cardsPaid.map(TransactionAmountFormatting.tuple(from:)),
-                    change: summary.cardsOwedChange.map(TransactionAmountFormatting.tuple(from:))
-                ) {
-                    Divider()
-                    line(Text("\(format(cards.charged)) charged on cards · \(format(cards.paid)) paid"), systemImage: "creditcard", status: .neutral)
-                        .accessibilityIdentifier("homePersonCards_\(person.userName)")
-                    line(owedText(cards), systemImage: cards.movement == .owedLess ? "arrow.down" : (cards.movement == .owedMore ? "arrow.up" : "equal"), status: .neutral)
-                        .accessibilityIdentifier("homePersonCardsOwed_\(person.userName)")
-                }
             }
             .font(.subheadline)
             .monospacedDigit()
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("homePersonCard_\(person.userName)")
-    }
-
-    private func owedText(_ cards: HomeOverviewCalculations.CardsLine) -> Text {
-        switch cards.movement {
-        case .owedMore: Text("Owed on cards up \(format(cards.magnitude))")
-        case .owedLess: Text("Owed on cards down \(format(cards.magnitude))")
-        case .unchanged: Text("Owed on cards unchanged")
-        }
     }
 
     /// Plan used (capped per category on the server), bills still to pay, then spending over and outside the plan.

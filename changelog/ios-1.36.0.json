@@ -529,8 +529,8 @@
     },
     {
       "changeType": "added",
-      "summaryEn": "Home and Reports now show how much you charged on your cards, how much you paid toward them, and whether what you owe on them went up or down, so a month's cards don't look like missing money. It's informational and never changes \"left after bills\".",
-      "summaryEs": "Inicio y Reportes ahora muestran cuánto cargaste en tus tarjetas, cuánto pagaste y si lo que debes subió o bajó, para que las tarjetas de un mes no parezcan dinero faltante. Es solo informativo y nunca cambia \"disponibles después de pagos\"."
+      "summaryEn": "Reports now shows how much you charged on your cards, how much you paid toward them, and whether what you owe went up or down, so a month's card payments don't look like missing money. The Payments tab total now counts each payment once, the same way.",
+      "summaryEs": "Reportes ahora muestra cuánto cargaste en tus tarjetas, cuánto pagaste y si lo que debes subió o bajó, para que los pagos de tarjeta de un mes no parezcan dinero faltante. El total de la pestaña Pagos ahora cuenta cada pago una sola vez, de la misma forma."
     }
   ]
 }

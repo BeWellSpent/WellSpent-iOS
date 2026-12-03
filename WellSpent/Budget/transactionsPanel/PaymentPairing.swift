@@ -26,6 +26,16 @@ nonisolated enum PaymentPairing {
         var netAmount: (units: Int64, nanos: Int32) {
             TransactionAmountFormatting.tuple(from: representative.amount)
         }
+
+        /// What this group adds to "paid toward cards", the same rule Reports uses: a pair is one payment, an unmatched
+        /// row is a payment of its own, and money arriving on a card counts as paid even when the paying account is not
+        /// linked. Only money arriving on a non-card account (a payment coming back) subtracts.
+        func paidAmount(isCreditMethod: (String) -> Bool) -> (units: Int64, nanos: Int32) {
+            let amount = netAmount
+            let isInflow = TransactionAmountFormatting.isReceived(units: amount.units, nanos: amount.nanos)
+            guard !isPair, isInflow, isCreditMethod(representative.paymentMethodID) else { return amount }
+            return (units: -amount.units, nanos: -amount.nanos)
+        }
     }
 
     /// `methodName` resolves a payment method id to its display name, only to break ties
