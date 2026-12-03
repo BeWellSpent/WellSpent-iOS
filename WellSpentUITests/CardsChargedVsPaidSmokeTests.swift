@@ -1,7 +1,7 @@
 import XCTest
 
-/// End to end: a charge on a credit card shows up as "charged on cards" on the person's Home card and as the
-/// "Owed on cards" line in Reports. Needs a live backend and a seeded account (`UITEST_EMAIL`/`UITEST_PASSWORD`).
+/// End to end: a charge on a credit card shows up as the "Owed on cards" line in Reports. (Home deliberately shows
+/// nothing about cards: it is for how much was spent this month.) Needs a live backend and a seeded account (`UITEST_EMAIL`/`UITEST_PASSWORD`).
 final class CardsChargedVsPaidSmokeTests: XCTestCase {
     /// `Wellspent_V1_PaymentType.credit`.
     private let creditTypeID = 2
@@ -11,7 +11,7 @@ final class CardsChargedVsPaidSmokeTests: XCTestCase {
     }
 
     @MainActor
-    func testCardChargeShowsOnHomeAndInReports() throws {
+    func testCardChargeShowsInReports() throws {
         let app = XCUIApplication()
         try signInToEmptyAccount(app)
         createBudget(app, name: "UITest Cards \(Int(Date().timeIntervalSince1970))", paymentMethodName: "UITest Card", paymentTypeID: creditTypeID)
@@ -36,14 +36,6 @@ final class CardsChargedVsPaidSmokeTests: XCTestCase {
         picker.tap()
         app.buttons["transactionPaymentMethodPicker_option_UITest Card"].tap()
         app.buttons["saveTransactionButton"].tap()
-
-        // Home: the person card carries the cards lines.
-        subTabs.buttons.element(boundBy: 0).tap()
-        let cardsLine = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'homePersonCards_'")).firstMatch
-        XCTAssertTrue(cardsLine.waitForExistence(timeout: 15), "the person card should show what was charged on cards")
-        XCTAssertTrue(cardsLine.label.contains("charged on cards"), "unexpected cards line: \(cardsLine.label)")
-        let owedLine = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'homePersonCardsOwed_'")).firstMatch
-        XCTAssertTrue(owedLine.exists, "the owed-on-cards line should follow it")
 
         // Reports: the flow card for the period shows the same figures.
         app.tabBars.buttons.element(boundBy: 2).tap()
