@@ -41,6 +41,29 @@ nonisolated enum HomeOverviewCalculations {
 
     static func isZero(_ amount: Amount) -> Bool { amount.units == 0 && amount.nanos == 0 }
 
+    /// Which way the amount owed on cards moved this period.
+    enum CardMovement: Equatable {
+        case owedMore, owedLess, unchanged
+    }
+
+    /// What a person's cards did this period. The server computes every figure, `change` (charged minus
+    /// paid, signed) included; this only reads its sign and drops it into a magnitude.
+    struct CardsLine {
+        let charged: Amount
+        let paid: Amount
+        let movement: CardMovement
+        let magnitude: Amount
+    }
+
+    /// Nil when the server sent nothing (no card, or an older server) or there was no card activity at all.
+    static func cardsLine(charged: Amount?, paid: Amount?, change: Amount?) -> CardsLine? {
+        guard let charged, let paid, let change, !(isZero(charged) && isZero(paid)) else { return nil }
+        let negative = change.units < 0 || change.nanos < 0
+        let movement: CardMovement = isZero(change) ? .unchanged : (negative ? .owedLess : .owedMore)
+        return CardsLine(charged: charged, paid: paid, movement: movement,
+                         magnitude: negative ? (units: -change.units, nanos: -change.nanos) : change)
+    }
+
     /// `part / whole`, clamped to 0...1 for a progress bar; 0 when nothing is planned.
     static func fraction(_ part: Amount, of whole: Amount) -> Double {
         let total = decimal(whole)

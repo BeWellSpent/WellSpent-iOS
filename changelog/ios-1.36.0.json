@@ -526,6 +526,11 @@
       "changeType": "added",
       "summaryEn": "You can now mark any transaction as a card payment (or change one back) when you add or edit it, the same way as Refund, Income, Transfer and My accounts.",
       "summaryEs": "Ahora puedes marcar cualquier transacción como pago de tarjeta (o cambiarla de nuevo) al agregarla o editarla, igual que Reembolso, Ingreso, Transferencia y Mis cuentas."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "Home and Reports now show how much you charged on your cards, how much you paid toward them, and whether what you owe on them went up or down, so a month's cards don't look like missing money. It's informational and never changes \"left after bills\".",
+      "summaryEs": "Inicio y Reportes ahora muestran cuánto cargaste en tus tarjetas, cuánto pagaste y si lo que debes subió o bajó, para que las tarjetas de un mes no parezcan dinero faltante. Es solo informativo y nunca cambia \"disponibles después de pagos\"."
     }
   ]
 }

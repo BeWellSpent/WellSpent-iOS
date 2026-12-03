@@ -38,6 +38,9 @@ nonisolated enum ReportsRESTMapping {
         let paidToCards: Wellspent_V1_Money
         /// Moved between the person's own accounts; nil from a server that predates it.
         var ownTransfers: Wellspent_V1_Money? = nil
+        /// Charged on cards and how much the amount owed on them moved (signed); nil from older servers or with no card.
+        var cardsCharged: Wellspent_V1_Money? = nil
+        var cardsOwedChange: Wellspent_V1_Money? = nil
     }
 
     struct Mover: Equatable {
@@ -121,7 +124,8 @@ nonisolated enum ReportsRESTMapping {
     private static func flows(from f: Components.Schemas.FlowTotals) -> Flows {
         let m = BudgetRESTMapping.money(from:)
         return Flows(moneyIn: m(f.moneyIn), moneyOut: m(f.moneyOut), income: m(f.income), refunds: m(f.refunds),
-                     transfersIn: m(f.transfersIn), spent: m(f.spent), transfersOut: m(f.transfersOut), paidToCards: m(f.paidToCards), ownTransfers: f.ownTransfers.map(m))
+                     transfersIn: m(f.transfersIn), spent: m(f.spent), transfersOut: m(f.transfersOut), paidToCards: m(f.paidToCards), ownTransfers: f.ownTransfers.map(m),
+                     cardsCharged: f.cardsCharged.map(m), cardsOwedChange: f.cardsOwedChange.map(m))
     }
 
     private static func categoryAmount(from c: Components.Schemas.CategoryAmount) -> CategoryAmount {
