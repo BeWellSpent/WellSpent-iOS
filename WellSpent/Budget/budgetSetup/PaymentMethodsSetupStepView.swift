@@ -111,6 +111,7 @@ struct PaymentMethodsSetupStepView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+        .accessibilityIdentifier("setupPaymentType_\(type.rawValue)")
     }
 
     private func detail(for method: Wellspent_V1_PaymentMethod) -> String {

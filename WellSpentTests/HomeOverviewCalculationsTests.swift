@@ -69,4 +69,27 @@ struct HomeOverviewCalculationsTests {
     func noSegments() {
         #expect(Calc.segments([.init(id: "1", name: "Rent", colorHex: "#111111", amount: (0, 0))], otherName: "Other").isEmpty)
     }
+    @Test("The cards line reads the server's signed change: more owed, less owed, or unchanged")
+    func cardsLineMovement() throws {
+        let up = try #require(Calc.cardsLine(charged: (500, 0), paid: (200, 0), change: (300, 0)))
+        #expect(up.movement == .owedMore)
+        #expect(up.magnitude == (300, 0))
+
+        let down = try #require(Calc.cardsLine(charged: (100, 0), paid: (700, 0), change: (-600, 0)))
+        #expect(down.movement == .owedLess)
+        #expect(down.magnitude == (600, 0))
+
+        let cents = try #require(Calc.cardsLine(charged: (10, 0), paid: (35, 500_000_000), change: (-25, -500_000_000)))
+        #expect(cents.magnitude == (25, 500_000_000))
+
+        let same = try #require(Calc.cardsLine(charged: (50, 0), paid: (50, 0), change: (0, 0)))
+        #expect(same.movement == .unchanged)
+    }
+
+    @Test("There is no cards line without card activity, or from a server that does not send it")
+    func cardsLineAbsent() {
+        #expect(Calc.cardsLine(charged: (0, 0), paid: (0, 0), change: (0, 0)) == nil)
+        #expect(Calc.cardsLine(charged: nil, paid: nil, change: nil) == nil)
+        #expect(Calc.cardsLine(charged: (5, 0), paid: nil, change: (5, 0)) == nil)
+    }
 }

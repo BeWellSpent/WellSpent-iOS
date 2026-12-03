@@ -49,7 +49,7 @@ func waitForBudgetHome(_ app: XCUIApplication, timeout: TimeInterval = 20) -> Bo
 ///
 /// Each skip waits for that step's own field rather than the shared
 /// `setupSkipButton`, which would still match mid-transition and double-tap.
-func finishBudgetSetup(_ app: XCUIApplication, paymentMethodName: String? = nil) {
+func finishBudgetSetup(_ app: XCUIApplication, paymentMethodName: String? = nil, paymentTypeID: Int? = nil) {
     func anchor(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
     func skip(after anchorID: String) {
         XCTAssertTrue(anchor(anchorID).waitForExistence(timeout: 10), "expected setup step \(anchorID)")
@@ -63,6 +63,7 @@ func finishBudgetSetup(_ app: XCUIApplication, paymentMethodName: String? = nil)
         XCTAssertTrue(nameField.waitForExistence(timeout: 10), "expected the Payment Methods step")
         nameField.tap()
         nameField.typeText(paymentMethodName)
+        if let paymentTypeID { app.buttons["setupPaymentType_\(paymentTypeID)"].tap() }
         app.buttons["setupAddPaymentMethodButton"].tap()
         XCTAssertTrue(app.staticTexts[paymentMethodName].waitForExistence(timeout: 10), "expected the payment method to be added")
     }
@@ -142,7 +143,7 @@ func signInToEmptyAccount(_ app: XCUIApplication) throws {
 }
 
 /// From the empty state: creates a budget and walks the setup wizard.
-func createBudget(_ app: XCUIApplication, name: String, paymentMethodName: String? = nil) {
+func createBudget(_ app: XCUIApplication, name: String, paymentMethodName: String? = nil, paymentTypeID: Int? = nil) {
     let addButton = app.buttons["addBudgetButton"]
     XCTAssertTrue(addButton.waitForExistence(timeout: 10))
     addButton.tap()
@@ -153,6 +154,6 @@ func createBudget(_ app: XCUIApplication, name: String, paymentMethodName: Strin
     nameField.typeText(name)
     app.buttons["createBudgetButton"].tap()
 
-    finishBudgetSetup(app, paymentMethodName: paymentMethodName)
+    finishBudgetSetup(app, paymentMethodName: paymentMethodName, paymentTypeID: paymentTypeID)
     XCTAssertTrue(waitForBudgetHome(app), "expected the budget home screen after setup")
 }

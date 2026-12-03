@@ -31,6 +31,10 @@ struct FlowTotalsCard: View {
                 line(Text("Spent"), sub: nil, flows.spent, .outbound, icon: "arrow.up")
                 line(Text("Transfers out"), sub: nil, flows.transfersOut, .outbound, icon: "arrow.left.arrow.right")
                 line(Text("Paid to cards"), sub: Text("Already counted as spending"), flows.paidToCards, .card, icon: "creditcard")
+                if let charged = flows.cardsCharged, let owed = flows.cardsOwedChange {
+                    line(Text("Charged on cards"), sub: Text("Counted when bought"), charged, .card, icon: "creditcard")
+                    owedLine(owed)
+                }
                 if let moved = flows.ownTransfers, moved.units != 0 || moved.nanos != 0 {
                     line(Text("Moved between my accounts"), sub: Text("Not spending or income"), moved, .card, icon: "arrow.left.arrow.right")
                 }
@@ -76,6 +80,20 @@ struct FlowTotalsCard: View {
             }
             .padding(.vertical, 6)
         }
+    }
+
+    /// The server's signed charged-minus-paid, shown as a magnitude with the direction in words.
+    @ViewBuilder
+    private func owedLine(_ owed: Wellspent_V1_Money) -> some View {
+        let negative = owed.units < 0 || owed.nanos < 0
+        let magnitude = Wellspent_V1_Money.with { $0.units = abs(owed.units); $0.nanos = abs(owed.nanos); $0.currency = owed.currency }
+        let none = owed.units == 0 && owed.nanos == 0
+        line(
+            Text("Owed on cards"),
+            sub: none ? Text("Charged and paid matched") : (negative ? Text("Down: paid more than charged") : Text("Up: charged more than paid")),
+            magnitude, .card, icon: none ? "equal" : (negative ? "arrow.down" : "arrow.up")
+        )
+        .accessibilityIdentifier("flowsCardsOwed")
     }
 
     private func format(_ money: Wellspent_V1_Money) -> String {
