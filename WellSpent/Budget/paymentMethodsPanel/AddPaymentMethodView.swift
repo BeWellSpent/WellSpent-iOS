@@ -46,6 +46,16 @@ struct AddPaymentMethodView: View {
                     }
                 }
 
+                if viewModel.asksForOpeningBalance {
+                    Section {
+                        TextField("Amount owed today", text: $viewModel.openingBalanceText)
+                            .keyboardType(.decimalPad)
+                            .accessibilityIdentifier("paymentMethodOpeningBalanceField")
+                    } footer: {
+                        Text("What you owe on this card right now, so Reports can show what is still owed each month. Enter 0 if it is paid off. A card linked to your bank uses the bank's balance instead.")
+                    }
+                }
+
                 if let errorMessage = viewModel.errorMessage {
                     Section {
                         Text(errorMessage)

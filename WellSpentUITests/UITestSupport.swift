@@ -64,6 +64,9 @@ func finishBudgetSetup(_ app: XCUIApplication, paymentMethodName: String? = nil,
         nameField.tap()
         nameField.typeText(paymentMethodName)
         if let paymentTypeID { app.buttons["setupPaymentType_\(paymentTypeID)"].tap() }
+        // A credit card asks what is owed on it; 0 is a card paid off.
+        let owed = app.textFields["setupOpeningBalanceField"]
+        if owed.waitForExistence(timeout: 2) { owed.tap(); owed.typeText("0") }
         app.buttons["setupAddPaymentMethodButton"].tap()
         XCTAssertTrue(app.staticTexts[paymentMethodName].waitForExistence(timeout: 10), "expected the payment method to be added")
     }

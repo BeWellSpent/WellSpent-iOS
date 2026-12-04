@@ -12499,6 +12499,166 @@
         }
       }
     },
+    "Brought in from earlier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brought in from earlier"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traído de períodos anteriores"
+          }
+        }
+      }
+    },
+    "Still owed on cards" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still owed on cards"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún se debe en tarjetas"
+          }
+        }
+      }
+    },
+    "At the end of the period" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At the end of the period"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al final del período"
+          }
+        }
+      }
+    },
+    "Set the amount owed in Payment Methods" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set the amount owed in Payment Methods"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica lo que debes en Métodos de pago"
+          }
+        }
+      }
+    },
+    "No payments recorded" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No payments recorded"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin pagos registrados"
+          }
+        }
+      }
+    },
+    "Amount owed today" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount owed today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monto que debes hoy"
+          }
+        }
+      }
+    },
+    "What you owe on this card right now, so Reports can show what is still owed each month. Enter 0 if it is paid off. A card linked to your bank uses the bank's balance instead." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you owe on this card right now, so Reports can show what is still owed each month. Enter 0 if it is paid off. A card linked to your bank uses the bank's balance instead."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que debes hoy en esta tarjeta, para que Reportes muestre lo que se debe cada mes. Pon 0 si está pagada. Una tarjeta vinculada a tu banco usa el saldo del banco."
+          }
+        }
+      }
+    },
+    "What you owe on this card right now. Reports counts charges and payments from today onward." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you owe on this card right now. Reports counts charges and payments from today onward."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que debes hoy en esta tarjeta. Reportes cuenta los cargos y pagos desde hoy."
+          }
+        }
+      }
+    },
+    "Enter the amount owed as a number." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the amount owed as a number."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingresa lo que debes como un número."
+          }
+        }
+      }
+    },
+    "Couldn't save the amount owed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save the amount owed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar lo que debes."
+          }
+        }
+      }
+    },
     "Charged and paid matched" : {
       "localizations" : {
         "en" : {

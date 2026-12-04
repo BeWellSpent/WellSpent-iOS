@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import SwiftProtobuf
 import WellSpentAPI
 import WellSpentREST
 
@@ -10,14 +11,19 @@ final class AddPaymentMethodViewModel {
     var type: Wellspent_V1_PaymentType = .cash
     var personID: Int64 = 0
     var color = ""
+    /// What is owed on a credit card today; required for one (a bank-linked card gets the bank's figure instead).
+    var openingBalanceText = ""
 
     private(set) var isSubmitting = false
     private(set) var errorMessage: String?
 
     private let restClient: WellSpentREST.Client
 
+    var asksForOpeningBalance: Bool { type == .credit }
+
     var canSubmit: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty && personID != 0 && !isSubmitting
+            && (!asksForOpeningBalance || MoneyInput.parseAmount(openingBalanceText) != nil)
     }
 
     init(restClient: WellSpentREST.Client) {
@@ -31,13 +37,19 @@ final class AddPaymentMethodViewModel {
         defer { isSubmitting = false }
         let trimmedName = name.trimmingCharacters(in: .whitespaces)
         let fallback = "Couldn't create that payment method."
+        // The server reads units and nanos only, so the currency code here is not significant.
+        let openingBalance = asksForOpeningBalance
+            ? MoneyInput.parseAmount(openingBalanceText).map { Components.Schemas.Money(units: $0.units, nanos: $0.nanos, currency: "USD") }
+            : nil
 
         do {
             let output = try await restClient.createPaymentMethod(.init(body: .json(.init(
                 name: trimmedName,
                 _type: BudgetRESTMapping.restPaymentType(from: type),
                 budgetPersonId: personID,
-                color: color
+                color: color,
+                openingBalance: openingBalance,
+                openingBalanceDate: openingBalance == nil ? nil : SwiftProtobuf.Google_Protobuf_Timestamp(date: Date()).restDateString
             ))))
             guard case .ok(let ok) = output, let body = try? ok.body.json else {
                 errorMessage = fallback

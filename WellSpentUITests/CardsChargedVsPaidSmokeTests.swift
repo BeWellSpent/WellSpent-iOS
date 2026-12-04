@@ -41,6 +41,8 @@ final class CardsChargedVsPaidSmokeTests: XCTestCase {
         app.tabBars.buttons.element(boundBy: 2).tap()
         XCTAssertTrue(app.descendants(matching: .any)["flowsCardsOwed"].waitForExistence(timeout: 20), "Reports should show the owed-on-cards line")
         XCTAssertTrue(app.descendants(matching: .any)["flowsLeftAfterBills"].exists, "Reports should show the period's left after bills")
+        // A manual card with a 0 opening balance and no payment recorded says so instead of showing a figure.
+        XCTAssertTrue(app.descendants(matching: .any)["flowsCard_UITest Card"].exists, "Reports should list the card with its balance state")
 
         deleteCurrentBudget(app)
     }

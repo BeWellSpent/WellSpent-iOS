@@ -263,6 +263,9 @@ nonisolated enum BudgetRESTMapping {
             $0.budgetPersonID = m.budgetPersonId
             $0.color = m.color
             $0.alias = m.alias
+            if let owed = m.balanceOwed { $0.balanceOwed = money(from: owed) }
+            if let asOf = m.balanceAsOf { $0.balanceAsOf = .init(date: asOf) }
+            $0.balanceSource = m.balanceSource?.rawValue ?? ""
         }
     }
 

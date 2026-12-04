@@ -28,6 +28,18 @@ nonisolated enum ReportsRESTMapping {
         /// The period's left after bills and its running sum over the periods shown (signed); nil when locked or from older servers.
         var leftAfterBills: Wellspent_V1_Money? = nil
         var leftRunningTotal: Wellspent_V1_Money? = nil
+        /// Owed across the credit cards in scope at this period's end, and each card's own line; nil when locked or from older servers.
+        var cardsOwed: Wellspent_V1_Money? = nil
+        var cards: [CardOwed] = []
+    }
+
+    struct CardOwed: Equatable {
+        let paymentMethodID: String
+        /// Nil unless `status` is `.ok`.
+        let owed: Wellspent_V1_Money?
+        let status: Status
+
+        enum Status: String, Equatable { case ok, setBalance, noPayments }
     }
 
     struct Flows: Equatable {
@@ -116,7 +128,12 @@ nonisolated enum ReportsRESTMapping {
                        categories: $0.value2.categories.map(categoryAmount(from:)),
                        flows: $0.value2.flows.map(flows(from:)),
                        leftAfterBills: $0.value2.leftAfterBills.map(BudgetRESTMapping.money(from:)),
-                       leftRunningTotal: $0.value2.leftRunningTotal.map(BudgetRESTMapping.money(from:)))
+                       leftRunningTotal: $0.value2.leftRunningTotal.map(BudgetRESTMapping.money(from:)),
+                       cardsOwed: $0.value2.cardsOwed.map(BudgetRESTMapping.money(from:)),
+                       cards: ($0.value2.cards ?? []).map {
+                           CardOwed(paymentMethodID: $0.paymentMethodId, owed: $0.owed.map(BudgetRESTMapping.money(from:)),
+                                    status: CardOwed.Status(rawValue: $0.status.rawValue) ?? .setBalance)
+                       })
             },
             movers: r.movers.map {
                 Mover(categoryID: $0.categoryId, current: BudgetRESTMapping.money(from: $0.current), average: BudgetRESTMapping.money(from: $0.average),

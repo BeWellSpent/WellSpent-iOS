@@ -68,6 +68,14 @@ struct PaymentMethodsSetupStepView: View {
                     }
                 }
 
+                if viewModel.asksForOpeningBalance {
+                    LabeledFieldBox(label: Text("Amount owed today")) {
+                        TextField("0", text: $viewModel.openingBalanceText)
+                            .keyboardType(.decimalPad)
+                            .accessibilityIdentifier("setupOpeningBalanceField")
+                    }
+                }
+
                 if people.count > 1 {
                     ColorDotPickerField(
                         title: "Belongs to",

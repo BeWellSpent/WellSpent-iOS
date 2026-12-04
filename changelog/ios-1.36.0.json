@@ -541,6 +541,11 @@
       "changeType": "changed",
       "summaryEn": "Carry balance forward is removed: a new period no longer adds Savings or Debt rows from the last one, and the review screen after a new period is gone.",
       "summaryEs": "Se elimina arrastrar el saldo: un período nuevo ya no agrega filas de Ahorro o Deuda del anterior, y la pantalla de revisión tras un período nuevo desaparece."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "Reports shows what you still owe on your credit cards at the end of the period (the bank's balance for linked cards), and what each month starts from. Adding a credit card now asks what you owe on it.",
+      "summaryEs": "Reportes muestra lo que aún debes en tus tarjetas de crédito al final del período (el saldo del banco en las tarjetas vinculadas) y desde dónde empieza cada mes. Al agregar una tarjeta de crédito ahora se pregunta cuánto debes en ella."
     }
   ]
 }
