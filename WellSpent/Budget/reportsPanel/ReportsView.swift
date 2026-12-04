@@ -33,13 +33,18 @@ struct ReportsView: View {
     private func content(_ viewModel: ReportsViewModel) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Spacer()
-                    planBadge(isPro: viewModel.isPro)
+                if viewModel.report == .period {
+                    PeriodNavigator(viewModel: viewModel)
+                } else {
+                    HStack {
+                        Spacer()
+                        planBadge(isPro: viewModel.isPro)
+                    }
                 }
 
                 // The system control, like every other sub-tab switch in the app (Home, Plan).
                 Picker("Report", selection: Binding(get: { viewModel.report }, set: { viewModel.report = $0 })) {
+                    Text("Period").tag(ReportsViewModel.Report.period)
                     Text("Trends").tag(ReportsViewModel.Report.trends)
                     Text("Scorecard").tag(ReportsViewModel.Report.scorecard)
                 }
@@ -49,6 +54,8 @@ struct ReportsView: View {
                 personChips(viewModel)
 
                 switch viewModel.report {
+                case .period:
+                    PeriodReportView(viewModel: viewModel)
                 case .trends:
                     CategoryTrendsReportView(viewModel: viewModel)
                 case .scorecard:

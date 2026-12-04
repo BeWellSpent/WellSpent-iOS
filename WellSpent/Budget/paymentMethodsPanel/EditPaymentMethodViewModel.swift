@@ -17,6 +17,10 @@ final class EditPaymentMethodViewModel {
     var openingBalanceText: String
 
     let isManualCreditCard: Bool
+    /// A credit card linked to the bank: its balance is the bank's, so there is nothing to type.
+    let isBankCreditCard: Bool
+    /// When the bank last reported this card's balance; nil before the first sync.
+    let bankBalanceAsOf: Date?
 
     private(set) var isSubmitting = false
     private(set) var errorMessage: String?
@@ -33,7 +37,9 @@ final class EditPaymentMethodViewModel {
         self.name = method.name
         self.alias = method.alias
         self.color = method.color
-        self.isManualCreditCard = method.type == .credit && method.balanceSource != "plaid"
+        self.isManualCreditCard = method.type == .credit && !method.bankLinked
+        self.isBankCreditCard = method.type == .credit && method.bankLinked
+        self.bankBalanceAsOf = method.hasBalanceAsOf ? method.balanceAsOf.date : nil
         let opening = method.hasBalanceOwed && method.balanceSource == "manual"
             ? MoneyInput.formatForEditing(units: method.balanceOwed.units, nanos: method.balanceOwed.nanos) : ""
         self.openingBalanceText = opening
@@ -70,7 +76,7 @@ final class EditPaymentMethodViewModel {
                     path: .init(id: methodID),
                     body: .json(.init(
                         openingBalance: .init(units: amount.units, nanos: amount.nanos, currency: "USD"),
-                        openingBalanceDate: Google_Protobuf_Timestamp(date: Date()).restDateString
+                        openingBalanceDate: Google_Protobuf_Timestamp(dateOnly: Date()).restDateString
                     ))
                 ))
                 guard case .ok(let balanceOK) = balance, let balanceBody = try? balanceOK.body.json else {

@@ -12,23 +12,6 @@ struct CategoryTrendsReportView: View {
     var body: some View {
         if let report = viewModel.trends {
             VStack(alignment: .leading, spacing: 10) {
-                if let currentIndex = report.periods.lastIndex(where: { $0.flows != nil }), let flows = report.periods[currentIndex].flows {
-                    let current = report.periods[currentIndex]
-                    let previous = currentIndex > 0 ? report.periods[currentIndex - 1] : nil
-                    let methodNames = Dictionary(uniqueKeysWithValues: viewModel.paymentMethods.map { ($0.id, $0.alias.isEmpty ? $0.name : $0.alias) })
-                    FlowTotalsCard(
-                        flows: flows,
-                        periodLabel: periodName(current, wide: true) + (current.inProgress ? " · " + Self.soFar : ""),
-                        leftAfterBills: current.leftAfterBills,
-                        leftRunningTotal: current.leftRunningTotal,
-                        periodCount: report.periods.filter { !$0.locked }.count,
-                        broughtIn: previous?.leftRunningTotal,
-                        cardsOwed: current.cardsOwed,
-                        cards: current.cards.map { (name: methodNames[$0.paymentMethodID] ?? "", card: $0) },
-                        currencyCode: viewModel.currencyCode,
-                        localeIdentifier: viewModel.localeIdentifier
-                    )
-                }
                 chartCard(report)
 
                 HStack(alignment: .firstTextBaseline) {
@@ -107,13 +90,11 @@ struct CategoryTrendsReportView: View {
         }
     }
 
-    private static let soFar = String(localized: "so far", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
-
     /// The month the period mostly covers ("Nov" for Oct 29 – Nov 25), not the month it starts in.
-    private func periodName(_ period: ReportsRESTMapping.Period, wide: Bool = false) -> String {
+    private func periodName(_ period: ReportsRESTMapping.Period) -> String {
         let date = ReportsCalculations.majorityMonthDate(start: period.start, end: period.end)
         let style = Date.FormatStyle().locale(Locale(identifier: viewModel.localeIdentifier))
-        return date.formatted(wide ? style.month(.wide) : style.month(.abbreviated))
+        return date.formatted(style.month(.abbreviated))
     }
 
     /// 60% of the tallest unlocked column, in whichever unit is showing.

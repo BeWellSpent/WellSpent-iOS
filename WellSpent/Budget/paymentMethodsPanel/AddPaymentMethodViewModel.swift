@@ -49,7 +49,7 @@ final class AddPaymentMethodViewModel {
                 budgetPersonId: personID,
                 color: color,
                 openingBalance: openingBalance,
-                openingBalanceDate: openingBalance == nil ? nil : SwiftProtobuf.Google_Protobuf_Timestamp(date: Date()).restDateString
+                openingBalanceDate: openingBalance == nil ? nil : SwiftProtobuf.Google_Protobuf_Timestamp(dateOnly: Date()).restDateString
             ))))
             guard case .ok(let ok) = output, let body = try? ok.body.json else {
                 errorMessage = fallback
