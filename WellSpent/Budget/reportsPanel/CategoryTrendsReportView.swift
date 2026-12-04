@@ -16,6 +16,9 @@ struct CategoryTrendsReportView: View {
                     FlowTotalsCard(
                         flows: flows,
                         periodLabel: periodName(current, wide: true) + (current.inProgress ? " · " + Self.soFar : ""),
+                        leftAfterBills: current.leftAfterBills,
+                        leftRunningTotal: current.leftRunningTotal,
+                        periodCount: report.periods.filter { !$0.locked }.count,
                         currencyCode: viewModel.currencyCode,
                         localeIdentifier: viewModel.localeIdentifier
                     )

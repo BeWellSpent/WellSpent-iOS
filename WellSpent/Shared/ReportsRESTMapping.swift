@@ -25,6 +25,9 @@ nonisolated enum ReportsRESTMapping {
         let categories: [CategoryAmount]
         /// Money in · out · moved; nil when locked.
         var flows: Flows? = nil
+        /// The period's left after bills and its running sum over the periods shown (signed); nil when locked or from older servers.
+        var leftAfterBills: Wellspent_V1_Money? = nil
+        var leftRunningTotal: Wellspent_V1_Money? = nil
     }
 
     struct Flows: Equatable {
@@ -111,7 +114,9 @@ nonisolated enum ReportsRESTMapping {
                        inProgress: $0.value2.inProgress ?? false,
                        amount: $0.value2.total.map(BudgetRESTMapping.money(from:)), percentOfIncome: $0.value2.totalPercentOfIncome,
                        categories: $0.value2.categories.map(categoryAmount(from:)),
-                       flows: $0.value2.flows.map(flows(from:)))
+                       flows: $0.value2.flows.map(flows(from:)),
+                       leftAfterBills: $0.value2.leftAfterBills.map(BudgetRESTMapping.money(from:)),
+                       leftRunningTotal: $0.value2.leftRunningTotal.map(BudgetRESTMapping.money(from:)))
             },
             movers: r.movers.map {
                 Mover(categoryID: $0.categoryId, current: BudgetRESTMapping.money(from: $0.current), average: BudgetRESTMapping.money(from: $0.average),

@@ -12579,6 +12579,38 @@
         }
       }
     },
+    "Left after bills" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left after bills"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponible tras las cuentas"
+          }
+        }
+      }
+    },
+    "Over these %lld periods" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over these %lld periods"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En estos %lld períodos"
+          }
+        }
+      }
+    },
     "Charged and paid matched" : {
       "localizations" : {
         "en" : {

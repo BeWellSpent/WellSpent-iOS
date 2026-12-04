@@ -40,6 +40,7 @@ final class CardsChargedVsPaidSmokeTests: XCTestCase {
         // Reports: the flow card for the period shows the same figures.
         app.tabBars.buttons.element(boundBy: 2).tap()
         XCTAssertTrue(app.descendants(matching: .any)["flowsCardsOwed"].waitForExistence(timeout: 20), "Reports should show the owed-on-cards line")
+        XCTAssertTrue(app.descendants(matching: .any)["flowsLeftAfterBills"].exists, "Reports should show the period's left after bills")
 
         deleteCurrentBudget(app)
     }
