@@ -309,7 +309,7 @@ struct BudgetMenuSheet: View {
             } label: {
                 MoreRow(
                     title: Text("Preferences"),
-                    subtitle: viewModel.canManageUsers ? Text("Charts, matching, carryover, plan follows paid") : Text("Charts, matching"),
+                    subtitle: viewModel.canManageUsers ? Text("Charts, matching, plan follows paid") : Text("Charts, matching"),
                     systemImage: "slider.horizontal.3",
                     tint: .gray
                 )

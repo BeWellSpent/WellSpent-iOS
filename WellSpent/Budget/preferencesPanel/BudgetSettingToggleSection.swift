@@ -4,7 +4,7 @@ import WellSpentREST
 
 /// A budget-wide, Admin-only boolean setting.
 ///
-/// Extracted rather than copied: the carryover and plan-follows-paid settings
+/// Extracted rather than copied: the budget-wide toggle settings
 /// are the same section down to the optimistic update and rollback.
 /// Deliberately separate from the per-person chart preferences above them,
 /// which are intentionally not role-gated — these change what every member of

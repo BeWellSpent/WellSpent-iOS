@@ -531,6 +531,21 @@
       "changeType": "added",
       "summaryEn": "Reports now shows how much you charged on your cards, how much you paid toward them, and whether what you owe went up or down, so a month's card payments don't look like missing money. The Payments tab total now counts each payment once, the same way.",
       "summaryEs": "Reportes ahora muestra cuánto cargaste en tus tarjetas, cuánto pagaste y si lo que debes subió o bajó, para que los pagos de tarjeta de un mes no parezcan dinero faltante. El total de la pestaña Pagos ahora cuenta cada pago una sola vez, de la misma forma."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "Reports now shows what was left after bills in the period and the running total over the periods shown, so an overspent month is paid back by a better one. Paying a card never changes it.",
+      "summaryEs": "Reportes ahora muestra lo que sobró después de las cuentas en el período y el total acumulado de los períodos mostrados, para que un mes pasado de presupuesto se compense con uno mejor. Pagar una tarjeta nunca lo cambia."
+    },
+    {
+      "changeType": "changed",
+      "summaryEn": "Carry balance forward is removed: a new period no longer adds Savings or Debt rows from the last one, and the review screen after a new period is gone.",
+      "summaryEs": "Se elimina arrastrar el saldo: un período nuevo ya no agrega filas de Ahorro o Deuda del anterior, y la pantalla de revisión tras un período nuevo desaparece."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "Reports shows what you still owe on your credit cards at the end of the period (the bank's balance for linked cards), and what each month starts from. Adding a credit card now asks what you owe on it.",
+      "summaryEs": "Reportes muestra lo que aún debes en tus tarjetas de crédito al final del período (el saldo del banco en las tarjetas vinculadas) y desde dónde empieza cada mes. Al agregar una tarjeta de crédito ahora se pregunta cuánto debes en ella."
     }
   ]
 }

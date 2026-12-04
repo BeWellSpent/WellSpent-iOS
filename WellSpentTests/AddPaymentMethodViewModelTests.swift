@@ -38,3 +38,35 @@ struct AddPaymentMethodViewModelTests {
         #expect(viewModel.type == .cash)
     }
 }
+
+@Suite("AddPaymentMethodViewModel opening balance")
+@MainActor
+struct AddPaymentMethodOpeningBalanceTests {
+    private func credit() -> AddPaymentMethodViewModel {
+        let viewModel = AddPaymentMethodViewModel(restClient: RESTClient.makePublicClient(baseURL: "http://localhost:1"))
+        viewModel.name = "Visa"
+        viewModel.personID = 1
+        viewModel.type = .credit
+        return viewModel
+    }
+
+    @Test("a credit card needs the amount owed before it can be added")
+    func creditNeedsAnAmount() {
+        let viewModel = credit()
+        #expect(viewModel.asksForOpeningBalance)
+        #expect(!viewModel.canSubmit)
+
+        viewModel.openingBalanceText = "0"
+        #expect(viewModel.canSubmit)
+        viewModel.openingBalanceText = "abc"
+        #expect(!viewModel.canSubmit)
+    }
+
+    @Test("other types never ask")
+    func debitDoesNotAsk() {
+        let viewModel = credit()
+        viewModel.type = .debit
+        #expect(!viewModel.asksForOpeningBalance)
+        #expect(viewModel.canSubmit)
+    }
+}

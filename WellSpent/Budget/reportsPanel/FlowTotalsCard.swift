@@ -6,6 +6,15 @@ import WellSpentAPI
 struct FlowTotalsCard: View {
     let flows: ReportsRESTMapping.Flows
     let periodLabel: String
+    /// The period's left after bills and the running sum over `periodCount` periods; nil hides the section.
+    var leftAfterBills: Wellspent_V1_Money? = nil
+    var leftRunningTotal: Wellspent_V1_Money? = nil
+    var periodCount: Int = 0
+    /// The running total as the previous period ended, i.e. what this one starts from; nil when there is no earlier period shown.
+    var broughtIn: Wellspent_V1_Money? = nil
+    /// Owed on credit cards at this period's end, and each card with its display name.
+    var cardsOwed: Wellspent_V1_Money? = nil
+    var cards: [(name: String, card: ReportsRESTMapping.CardOwed)] = []
     let currencyCode: String
     let localeIdentifier: String
 
@@ -35,6 +44,17 @@ struct FlowTotalsCard: View {
                     line(Text("Charged on cards"), sub: Text("Counted when bought"), charged, .card, icon: "creditcard")
                     owedLine(owed)
                 }
+                if let left = leftAfterBills {
+                    signedLine(Text("Left after bills"), left, id: "flowsLeftAfterBills")
+                    if let broughtIn, periodCount > 1 {
+                        signedLine(Text("Brought in from earlier"), broughtIn, id: "flowsBroughtIn")
+                    }
+                    // One period's running total is just that period's left.
+                    if let running = leftRunningTotal, periodCount > 1 {
+                        signedLine(Text("Over these \(periodCount) periods"), running, id: "flowsLeftRunningTotal")
+                    }
+                }
+                if !cards.isEmpty { cardsSection }
                 if let moved = flows.ownTransfers, moved.units != 0 || moved.nanos != 0 {
                     line(Text("Moved between my accounts"), sub: Text("Not spending or income"), moved, .card, icon: "arrow.left.arrow.right")
                 }
@@ -77,6 +97,54 @@ struct FlowTotalsCard: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(direction == .inbound ? .green : (direction == .card ? .secondary : .primary))
                     .monospacedDigit()
+            }
+            .padding(.vertical, 6)
+        }
+    }
+
+    /// What is still owed on each credit card at the period's end. A card without a figure says why instead.
+    private var cardsSection: some View {
+        VStack(spacing: 0) {
+            if let cardsOwed {
+                line(Text("Still owed on cards"), sub: Text("At the end of the period"), cardsOwed, .card, icon: "creditcard.and.123")
+                    .accessibilityIdentifier("flowsCardsStillOwed")
+            }
+            ForEach(cards, id: \.card.paymentMethodID) { entry in
+                HStack {
+                    Text(verbatim: entry.name).font(.caption).foregroundStyle(.secondary)
+                    Spacer()
+                    switch entry.card.status {
+                    case .ok:
+                        if let owed = entry.card.owed {
+                            Text(verbatim: format(owed)).font(.caption.weight(.semibold)).monospacedDigit()
+                        }
+                    case .setBalance:
+                        Text("Set the amount owed in Payment Methods").font(.caption).foregroundStyle(.orange)
+                    case .noPayments:
+                        Text("No payments recorded").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.vertical, 3)
+                .accessibilityIdentifier("flowsCard_\(entry.name)")
+            }
+        }
+    }
+
+    /// A signed server amount: red with a minus when negative, green with a plus when positive.
+    private func signedLine(_ label: Text, _ amount: Wellspent_V1_Money, id: String) -> some View {
+        let negative = amount.units < 0 || amount.nanos < 0
+        let zero = amount.units == 0 && amount.nanos == 0
+        let magnitude = Wellspent_V1_Money.with { $0.units = abs(amount.units); $0.nanos = abs(amount.nanos); $0.currency = amount.currency }
+        return VStack(spacing: 0) {
+            Divider()
+            HStack {
+                label.font(.subheadline)
+                Spacer()
+                Text(verbatim: (zero ? "" : (negative ? "-" : "+")) + format(magnitude))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(zero ? Color.primary : (negative ? Color.red : Color.green))
+                    .monospacedDigit()
+                    .accessibilityIdentifier(id)
             }
             .padding(.vertical, 6)
         }

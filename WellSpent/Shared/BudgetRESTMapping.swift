@@ -15,7 +15,6 @@ nonisolated enum BudgetRESTMapping {
             $0.name = p.name
             $0.cycle = cycle(from: p.cycle)
             $0.countryCode = p.countryCode ?? ""
-            $0.carryoverEnabled = p.carryoverEnabled
             $0.autoUpdatePlannedAmount = p.autoUpdatePlannedAmount
         }
     }
@@ -49,7 +48,6 @@ nonisolated enum BudgetRESTMapping {
                 $0.endDate = end
             }
             $0.isArchived = p.isArchived
-            $0.needsReview = p.needsReview
             $0.openEnded = !(p.endConfirmed ?? true)
         }
     }
@@ -265,6 +263,9 @@ nonisolated enum BudgetRESTMapping {
             $0.budgetPersonID = m.budgetPersonId
             $0.color = m.color
             $0.alias = m.alias
+            if let owed = m.balanceOwed { $0.balanceOwed = money(from: owed) }
+            if let asOf = m.balanceAsOf { $0.balanceAsOf = .init(date: asOf) }
+            $0.balanceSource = m.balanceSource?.rawValue ?? ""
         }
     }
 
@@ -321,7 +322,6 @@ nonisolated enum BudgetRESTMapping {
             $0.isExcluded = t.isExcluded
             $0.isPlaidImported = t.isPlaidImported
             $0.installmentFixedExpenseID = t.installmentFixedExpenseId ?? ""
-            $0.carriedFromBudgetPeriodID = t.carriedFromBudgetPeriodId ?? ""
             $0.flow = t.flow.rawValue
         }
     }

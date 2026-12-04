@@ -32,6 +32,16 @@ struct EditPaymentMethodView: View {
                     }
                 }
 
+                if viewModel.isManualCreditCard {
+                    Section {
+                        TextField("Amount owed today", text: $viewModel.openingBalanceText)
+                            .keyboardType(.decimalPad)
+                            .accessibilityIdentifier("editPaymentMethodOpeningBalanceField")
+                    } footer: {
+                        Text("What you owe on this card right now. Reports counts charges and payments from today onward.")
+                    }
+                }
+
                 if let errorMessage = viewModel.errorMessage {
                     Section {
                         Text(errorMessage)

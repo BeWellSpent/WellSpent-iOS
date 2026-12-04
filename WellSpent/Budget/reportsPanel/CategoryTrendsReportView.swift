@@ -12,10 +12,19 @@ struct CategoryTrendsReportView: View {
     var body: some View {
         if let report = viewModel.trends {
             VStack(alignment: .leading, spacing: 10) {
-                if let current = report.periods.last(where: { $0.flows != nil }), let flows = current.flows {
+                if let currentIndex = report.periods.lastIndex(where: { $0.flows != nil }), let flows = report.periods[currentIndex].flows {
+                    let current = report.periods[currentIndex]
+                    let previous = currentIndex > 0 ? report.periods[currentIndex - 1] : nil
+                    let methodNames = Dictionary(uniqueKeysWithValues: viewModel.paymentMethods.map { ($0.id, $0.alias.isEmpty ? $0.name : $0.alias) })
                     FlowTotalsCard(
                         flows: flows,
                         periodLabel: periodName(current, wide: true) + (current.inProgress ? " · " + Self.soFar : ""),
+                        leftAfterBills: current.leftAfterBills,
+                        leftRunningTotal: current.leftRunningTotal,
+                        periodCount: report.periods.filter { !$0.locked }.count,
+                        broughtIn: previous?.leftRunningTotal,
+                        cardsOwed: current.cardsOwed,
+                        cards: current.cards.map { (name: methodNames[$0.paymentMethodID] ?? "", card: $0) },
                         currencyCode: viewModel.currencyCode,
                         localeIdentifier: viewModel.localeIdentifier
                     )
