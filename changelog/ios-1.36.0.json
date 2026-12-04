@@ -536,6 +536,11 @@
       "changeType": "added",
       "summaryEn": "Reports now shows what was left after bills in the period and the running total over the periods shown, so an overspent month is paid back by a better one. Paying a card never changes it.",
       "summaryEs": "Reportes ahora muestra lo que sobró después de las cuentas en el período y el total acumulado de los períodos mostrados, para que un mes pasado de presupuesto se compense con uno mejor. Pagar una tarjeta nunca lo cambia."
+    },
+    {
+      "changeType": "changed",
+      "summaryEn": "Carry balance forward is removed: a new period no longer adds Savings or Debt rows from the last one, and the review screen after a new period is gone.",
+      "summaryEs": "Se elimina arrastrar el saldo: un período nuevo ya no agrega filas de Ahorro o Deuda del anterior, y la pantalla de revisión tras un período nuevo desaparece."
     }
   ]
 }

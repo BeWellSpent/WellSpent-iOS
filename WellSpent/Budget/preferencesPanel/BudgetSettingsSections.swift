@@ -3,9 +3,8 @@ import WellSpentAPI
 import WellSpentREST
 
 /// The budget-wide settings shown beneath the per-person chart preferences.
-/// Both are Admin-only and both spell their rule out rather than naming it:
-/// nothing else in the app creates or re-plans transactions on the user's
-/// behalf, so a switch that silently does needs to say what it will produce.
+/// Admin-only, and each spells its rule out rather than naming it: nothing else
+/// in the app re-plans transactions on the user's behalf.
 struct BudgetSettingsSections: View {
     let budgetProfileID: String
     let authenticatedRESTClient: WellSpentREST.Client?
@@ -14,28 +13,6 @@ struct BudgetSettingsSections: View {
 
     var body: some View {
         PeriodSettingsSection(budgetProfileID: budgetProfileID, authenticatedRESTClient: authenticatedRESTClient)
-
-        // Carrying a closed period's ending balance forward — see
-        // docs/features/carryover-balance.md.
-        BudgetSettingToggleSection(
-            budgetProfileID: budgetProfileID,
-            authenticatedRESTClient: authenticatedRESTClient,
-            header: "Balance",
-            title: "Carry balance forward",
-            footer: "When a period ends, roll its balance into the next one. Money left over is added to Savings; if you overspent, the shortfall is split across the payment methods you spent it on, so the debt shows where it came from.",
-            accessibilityID: "carryoverToggle",
-            read: { $0.carryoverEnabled },
-            write: { profileID, enabled in
-                guard let authenticatedRESTClient else { return Self.saveFallback }
-                do {
-                    let output = try await authenticatedRESTClient.setBudgetCarryoverEnabled(.init(path: .init(id: profileID), body: .json(.init(enabled: enabled))))
-                    if case .ok = output { return nil }
-                    return Self.saveFallback
-                } catch {
-                    return RESTNetworkError.connectivityMessage(for: error) ?? Self.saveFallback
-                }
-            }
-        )
 
         // Whether paying a bill differently than planned re-syncs its template
         // — amount, due date, category, and payment method. See
