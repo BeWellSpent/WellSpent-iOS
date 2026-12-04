@@ -38,10 +38,10 @@ final class CardsChargedVsPaidSmokeTests: XCTestCase {
         app.buttons["saveTransactionButton"].tap()
 
         // Reports opens on the Period tab: left after bills, the card, and money in and out.
-        app.tabBars.buttons.element(boundBy: 2).tap()
+        app.tabBars.buttons.element(boundBy: 3).tap() // Home, Plan, Review, Reports, More
         XCTAssertTrue(app.descendants(matching: .any)["periodLeftAfterBills"].waitForExistence(timeout: 20), "Reports should open on the Period tab with left after bills")
         // A manual card with a 0 opening balance and no payment recorded says so instead of showing a figure.
-        XCTAssertTrue(app.descendants(matching: .any)["flowsCard_UITest Card"].exists, "the Period tab should list the card with its balance state")
+        XCTAssertTrue(app.descendants(matching: .any)["flowsCard_UITest Card"].waitForExistence(timeout: 10), "the Period tab should list the card with its balance state")
         // The rest of the flows, including what the card charge did to what is owed, sit behind Details.
         app.buttons["flowsDetailsToggle"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["flowsCardsOwed"].waitForExistence(timeout: 10), "Details should show the owed-on-cards line")
@@ -62,13 +62,14 @@ final class ReportsPeriodPickerSmokeTests: XCTestCase {
         try signInToEmptyAccount(app)
         createBudget(app, name: "UITest Periods \(Int(Date().timeIntervalSince1970))", paymentMethodName: "UITest Card")
 
-        app.tabBars.buttons.element(boundBy: 2).tap()
+        app.tabBars.buttons.element(boundBy: 3).tap() // Home, Plan, Review, Reports, More
         let picker = app.buttons["periodPickerButton"]
         XCTAssertTrue(picker.waitForExistence(timeout: 20), "the Period tab should show the period row")
         XCTAssertFalse(app.buttons["periodNext"].isEnabled, "the newest period has nothing after it")
 
         picker.tap()
         XCTAssertTrue(app.descendants(matching: .any)["periodPickerSheet"].waitForExistence(timeout: 10), "tapping the dates should open the list")
+        app.buttons["sheetCancelButton"].tap()
 
         deleteCurrentBudget(app)
     }

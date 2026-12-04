@@ -48,6 +48,7 @@ struct PeriodCardsCard: View {
                     .accessibilityIdentifier("periodCardsAsOf")
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("periodCardsCard")
     }
 

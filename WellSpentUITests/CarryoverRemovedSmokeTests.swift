@@ -21,7 +21,11 @@ final class CarryoverRemovedSmokeTests: XCTestCase {
         XCTAssertTrue(app.switches["plannedAmountSyncToggle"].waitForExistence(timeout: 10), "the other budget settings still show")
         XCTAssertFalse(app.switches["carryoverToggle"].exists, "the carryover switch is removed")
 
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        // Relaunch (keeping the session) so cleanup starts from Home, not from inside Preferences.
+        app.terminate()
+        app.launchArguments = []
+        app.launch()
+
         deleteCurrentBudget(app)
     }
 }
