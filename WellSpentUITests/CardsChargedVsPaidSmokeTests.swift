@@ -37,12 +37,38 @@ final class CardsChargedVsPaidSmokeTests: XCTestCase {
         app.buttons["transactionPaymentMethodPicker_option_UITest Card"].tap()
         app.buttons["saveTransactionButton"].tap()
 
-        // Reports: the flow card for the period shows the same figures.
+        // Reports opens on the Period tab: left after bills, the card, and money in and out.
         app.tabBars.buttons.element(boundBy: 2).tap()
-        XCTAssertTrue(app.descendants(matching: .any)["flowsCardsOwed"].waitForExistence(timeout: 20), "Reports should show the owed-on-cards line")
-        XCTAssertTrue(app.descendants(matching: .any)["flowsLeftAfterBills"].exists, "Reports should show the period's left after bills")
+        XCTAssertTrue(app.descendants(matching: .any)["periodLeftAfterBills"].waitForExistence(timeout: 20), "Reports should open on the Period tab with left after bills")
         // A manual card with a 0 opening balance and no payment recorded says so instead of showing a figure.
-        XCTAssertTrue(app.descendants(matching: .any)["flowsCard_UITest Card"].exists, "Reports should list the card with its balance state")
+        XCTAssertTrue(app.descendants(matching: .any)["flowsCard_UITest Card"].exists, "the Period tab should list the card with its balance state")
+        // The rest of the flows, including what the card charge did to what is owed, sit behind Details.
+        app.buttons["flowsDetailsToggle"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["flowsCardsOwed"].waitForExistence(timeout: 10), "Details should show the owed-on-cards line")
+
+        deleteCurrentBudget(app)
+    }
+}
+
+/// The Period tab's period row: the list opens, and the previous period (when there is one) can be chosen.
+final class ReportsPeriodPickerSmokeTests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    func testPeriodPickerOpensFromTheTopRow() throws {
+        let app = XCUIApplication()
+        try signInToEmptyAccount(app)
+        createBudget(app, name: "UITest Periods \(Int(Date().timeIntervalSince1970))", paymentMethodName: "UITest Card")
+
+        app.tabBars.buttons.element(boundBy: 2).tap()
+        let picker = app.buttons["periodPickerButton"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 20), "the Period tab should show the period row")
+        XCTAssertFalse(app.buttons["periodNext"].isEnabled, "the newest period has nothing after it")
+
+        picker.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["periodPickerSheet"].waitForExistence(timeout: 10), "tapping the dates should open the list")
 
         deleteCurrentBudget(app)
     }

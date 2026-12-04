@@ -546,6 +546,16 @@
       "changeType": "added",
       "summaryEn": "Reports shows what you still owe on your credit cards at the end of the period (the bank's balance for linked cards), and what each month starts from. Adding a credit card now asks what you owe on it.",
       "summaryEs": "Reportes muestra lo que aún debes en tus tarjetas de crédito al final del período (el saldo del banco en las tarjetas vinculadas) y desde dónde empieza cada mes. Al agregar una tarjeta de crédito ahora se pregunta cuánto debes en ella."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "Reports has a new Period tab, and it opens first. Pick any period from the row at the top to see what it left, what you still owed on your cards at its end, and money in and out. The old Money in · out card moved here from Trends.",
+      "summaryEs": "Reportes tiene una pestaña nueva, Período, que se abre primero. Elige cualquier período en la fila de arriba para ver cuánto dejó, cuánto debías aún en tus tarjetas al final y el dinero que entró y salió. La tarjeta Dinero que entra y sale pasó aquí desde Tendencias."
+    },
+    {
+      "changeType": "fixed",
+      "summaryEn": "A credit card linked to your bank no longer asks you to type what you owe; it shows the bank's balance and when it was last updated.",
+      "summaryEs": "Una tarjeta de crédito vinculada a tu banco ya no te pide escribir lo que debes; muestra el saldo del banco y cuándo se actualizó por última vez."
     }
   ]
 }

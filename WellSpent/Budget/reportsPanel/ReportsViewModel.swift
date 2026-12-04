@@ -11,11 +11,12 @@ import WellSpentREST
 @Observable
 final class ReportsViewModel {
     enum Report: Hashable {
+        case period
         case trends
         case scorecard
     }
 
-    var report: Report = .trends
+    var report: Report = .period
     var showPercent = false
     private(set) var personID: Int64?
     private(set) var range = ReportsCalculations.freeMaxRange
@@ -24,6 +25,9 @@ final class ReportsViewModel {
     private(set) var categories: [Wellspent_V1_Category] = []
     private(set) var paymentMethods: [Wellspent_V1_PaymentMethod] = []
     private(set) var trends: ReportsRESTMapping.Trends?
+    /// The Period tab's own list of periods: every one the plan can open, not the Trends range.
+    private(set) var periodReport: ReportsRESTMapping.Trends?
+    private(set) var selectedPeriodID: String?
     private(set) var scorecard: ReportsRESTMapping.Scorecard?
     private(set) var isLoading = false
     private(set) var errorMessage: String?
@@ -69,11 +73,19 @@ final class ReportsViewModel {
         await loadReports()
     }
 
+    /// Free opens the current period and the 3 before it; Pro the 12 the server will compute.
+    var periodTabRange: Int { isPro ? ReportsCalculations.trendRanges.last ?? 12 : ReportsCalculations.freeMaxRange + 1 }
+
+    func selectPeriod(_ id: String?) {
+        selectedPeriodID = id
+    }
+
     private func loadReports() async {
         errorMessage = nil
+        async let periodLoad: Void = loadPeriodReport()
         async let trendsLoad: Void = loadTrends()
         async let scorecardLoad: Void = loadScorecard()
-        _ = await (trendsLoad, scorecardLoad)
+        _ = await (periodLoad, trendsLoad, scorecardLoad)
     }
 
     // MARK: Labels
@@ -127,6 +139,23 @@ final class ReportsViewModel {
             }
             trends = ReportsRESTMapping.trends(from: body)
         } catch {
+            errorMessage = RESTNetworkError.connectivityMessage(for: error)
+                ?? String(localized: "Couldn't load your reports.", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
+        }
+    }
+
+    private func loadPeriodReport() async {
+        do {
+            let output = try await restClient.getCategoryTrends(.init(path: .init(id: budgetProfileID), query: .init(periods: Int32(periodTabRange), budgetPersonId: personID)))
+            guard case .ok(let ok) = output, let body = try? ok.body.json else {
+                RESTNetworkError.logUnexpectedOutput(output)
+                Self.logger.error("load period report failed budgetProfileId=\(self.budgetProfileID, privacy: .public)")
+                errorMessage = String(localized: "Couldn't load your reports.", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
+                return
+            }
+            periodReport = ReportsRESTMapping.trends(from: body)
+        } catch {
+            Self.logger.error("load period report failed budgetProfileId=\(self.budgetProfileID, privacy: .public) error=\(String(describing: error), privacy: .public)")
             errorMessage = RESTNetworkError.connectivityMessage(for: error)
                 ?? String(localized: "Couldn't load your reports.", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
         }

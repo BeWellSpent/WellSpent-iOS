@@ -42,6 +42,17 @@ struct EditPaymentMethodView: View {
                     }
                 }
 
+                if viewModel.isBankCreditCard {
+                    Section {
+                        if let asOf = viewModel.bankBalanceAsOf {
+                            Text("Balance from your bank, as of \(asOf.formatted(date: .abbreviated, time: .shortened))")
+                        } else {
+                            Text("Balance from your bank. It appears after the next sync.")
+                        }
+                    }
+                    .accessibilityIdentifier("editPaymentMethodBankBalanceNote")
+                }
+
                 if let errorMessage = viewModel.errorMessage {
                     Section {
                         Text(errorMessage)
