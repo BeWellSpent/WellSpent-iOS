@@ -220,7 +220,15 @@ final class PlaidConnectionsViewModel {
         switch session {
         case .connect(let budgetProfileID):
             do {
-                guard case .ok = try await restClient.exchangePublicToken(.init(body: .json(.init(publicToken: publicToken, budgetProfileId: budgetProfileID)))) else {
+                let output = try await restClient.exchangePublicToken(.init(body: .json(.init(publicToken: publicToken, budgetProfileId: budgetProfileID))))
+                switch output {
+                case .ok:
+                    break
+                case .badRequest(let badRequest):
+                    // The server refuses a bank already linked on this budget and says where to go instead.
+                    errorMessage = (try? badRequest.body.json.message) ?? "Couldn't finish connecting that bank."
+                    return
+                default:
                     errorMessage = "Couldn't finish connecting that bank."
                     return
                 }

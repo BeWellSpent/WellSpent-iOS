@@ -566,6 +566,11 @@
       "changeType": "added",
       "summaryEn": "Review has a new Transfers side. Moves the app can't place on its own, like the same amount going in and out or the same transfer repeating, wait there for you to say whether they stayed yours. You're notified when new ones appear, and nothing changes until you answer.",
       "summaryEs": "Revisión tiene un lado nuevo, Traspasos. Los movimientos que la app no puede ubicar sola, como el mismo monto que entra y sale o el mismo traspaso repetido, esperan ahí a que digas si siguieron siendo tuyos. Recibes un aviso cuando aparecen nuevos y nada cambia hasta que respondas."
+    },
+    {
+      "changeType": "fixed",
+      "summaryEn": "In Bank connections only the ••• button opens a bank's actions, and connecting a bank you already have now points you to Manage accounts instead of creating a second copy.",
+      "summaryEs": "En Conexiones bancarias solo el botón ••• abre las acciones de un banco, y conectar un banco que ya tienes ahora te indica Administrar cuentas en lugar de crear una copia."
     }
   ]
 }
