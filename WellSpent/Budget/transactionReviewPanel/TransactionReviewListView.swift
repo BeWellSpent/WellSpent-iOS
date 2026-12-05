@@ -9,6 +9,8 @@ import WellSpentREST
 /// the tab's badge on every other tab too.
 struct TransactionReviewListView: View {
     let viewModel: TransactionReviewViewModel?
+    /// The Transfers side; nil until the budget screen has built it.
+    var transferViewModel: TransferSuggestionViewModel? = nil
     let periods: [Wellspent_V1_BudgetPeriod]
     let currentPeriodID: String?
     let currencyCode: String
@@ -19,6 +21,9 @@ struct TransactionReviewListView: View {
     /// Lets the caller force a Transactions reload after a confirm.
     var onConfirmed: () -> Void = {}
 
+    private enum Side: Hashable { case bills, transfers }
+
+    @State private var side: Side = .bills
     @State private var filter = ReviewFilter()
     @State private var collapsed: Set<String> = []
 
@@ -33,11 +38,15 @@ struct TransactionReviewListView: View {
         .background(Color(.systemGroupedBackground))
         .onChange(of: isActive) { _, newValue in
             if newValue {
-                Task { await viewModel?.load() }
+                Task {
+                    await viewModel?.load()
+                    await transferViewModel?.load()
+                }
             }
         }
         .refreshable {
             await viewModel?.load()
+            await transferViewModel?.load()
         }
     }
 
@@ -48,7 +57,13 @@ struct TransactionReviewListView: View {
 
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 10) {
-                if groups.isEmpty && viewModel.isLoading {
+                sidePicker(billCount: groups.count)
+                if side == .transfers, let transferViewModel {
+                    TransferSuggestionsView(
+                        viewModel: transferViewModel, currencyCode: currencyCode, localeIdentifier: localeIdentifier,
+                        canAnswer: canEdit, onAnswered: onConfirmed
+                    )
+                } else if groups.isEmpty && viewModel.isLoading {
                     ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
                 } else if groups.isEmpty {
                     emptyState
@@ -74,6 +89,16 @@ struct TransactionReviewListView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
         }
+    }
+
+    /// Bills and transfers share the tab; each says how many are waiting.
+    private func sidePicker(billCount: Int) -> some View {
+        Picker("What to review", selection: $side) {
+            Text("Bills · \(billCount)").tag(Side.bills)
+            Text("Transfers · \(transferViewModel?.suggestions.count ?? 0)").tag(Side.transfers)
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier("reviewSidePicker")
     }
 
     // MARK: Header and filters
