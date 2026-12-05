@@ -12883,6 +12883,358 @@
         }
       }
     },
+    "Couldn't load transfers to confirm." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load transfers to confirm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar los traspasos por confirmar."
+          }
+        }
+      }
+    },
+    "Couldn't save that answer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save that answer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar esa respuesta."
+          }
+        }
+      }
+    },
+    "Same amount in and out" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same amount in and out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mismo monto de entrada y salida"
+          }
+        }
+      }
+    },
+    "Same description, nothing to match it with" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same description, nothing to match it with"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misma descripción, sin nada con qué emparejarlo"
+          }
+        }
+      }
+    },
+    "Money in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money in"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinero que entra"
+          }
+        }
+      }
+    },
+    "Money out" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinero que sale"
+          }
+        }
+      }
+    },
+    "%lld transfers called “%@”" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld transfers called “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld traspasos llamados “%@”"
+          }
+        }
+      }
+    },
+    "Hide the rows" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide the rows"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar las filas"
+          }
+        }
+      }
+    },
+    "Show the %lld rows" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the %lld rows"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar las %lld filas"
+          }
+        }
+      }
+    },
+    "Counted in Money in and out until you decide. “My accounts” takes both rows out of both." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counted in Money in and out until you decide. “My accounts” takes both rows out of both."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta en el dinero que entra y sale hasta que decidas. “Mis cuentas” saca ambas filas de los dos."
+          }
+        }
+      }
+    },
+    "What was this money? Your answer applies to these %lld rows only. Counted in Money in until you decide." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What was this money? Your answer applies to these %lld rows only. Counted in Money in until you decide."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué era este dinero? Tu respuesta aplica solo a estas %lld filas. Cuenta como dinero que entra hasta que decidas."
+          }
+        }
+      }
+    },
+    "Where did this money go? Your answer applies to these %lld rows only. Counted in Money out until you decide." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where did this money go? Your answer applies to these %lld rows only. Counted in Money out until you decide."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿A dónde fue este dinero? Tu respuesta aplica solo a estas %lld filas. Cuenta como dinero que sale hasta que decidas."
+          }
+        }
+      }
+    },
+    "Reimbursement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reimbursement"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reembolso"
+          }
+        }
+      }
+    },
+    "Spending or income" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spending or income"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gasto o ingreso"
+          }
+        }
+      }
+    },
+    "Spending" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spending"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gasto"
+          }
+        }
+      }
+    },
+    "Leave as it is" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave as it is"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejarlo como está"
+          }
+        }
+      }
+    },
+    "Bills · %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bills · %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuentas · %lld"
+          }
+        }
+      }
+    },
+    "Transfers · %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfers · %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traspasos · %lld"
+          }
+        }
+      }
+    },
+    "What to review" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What to review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué revisar"
+          }
+        }
+      }
+    },
+    "Money that moved the same day, or the same way again and again. Say whether it stayed yours. You don't need to add the other account." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money that moved the same day, or the same way again and again. Say whether it stayed yours. You don't need to add the other account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinero que se movió el mismo día, o de la misma forma una y otra vez. Di si siguió siendo tuyo. No necesitas agregar la otra cuenta."
+          }
+        }
+      }
+    },
+    "No transfers to confirm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No transfers to confirm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay traspasos por confirmar"
+          }
+        }
+      }
+    },
+    "When a move between accounts can't be matched, it waits here so the totals don't guess." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a move between accounts can't be matched, it waits here so the totals don't guess."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando un movimiento entre cuentas no se puede emparejar, espera aquí para que los totales no adivinen."
+          }
+        }
+      }
+    },
     "Charged and paid matched" : {
       "localizations" : {
         "en" : {

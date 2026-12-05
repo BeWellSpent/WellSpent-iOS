@@ -121,6 +121,8 @@ struct PlaidConnectionRow: View {
                         Image(systemName: "ellipsis.circle")
                             .font(.title3)
                     }
+                    // Borderless keeps a List/Form row from forwarding a tap anywhere on it to the menu: only the icon opens it.
+                    .buttonStyle(.borderless)
                     .accessibilityLabel("Connection actions")
                     .accessibilityIdentifier("connectionActions_\(connection.id)")
                 }
