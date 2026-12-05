@@ -70,6 +70,7 @@ struct BudgetDetailView: View {
     @State private var selectedSection: BudgetSection = .home
     @State private var notificationViewModel: NotificationBellViewModel?
     @State private var reviewViewModel: TransactionReviewViewModel?
+    @State private var transferViewModel: TransferSuggestionViewModel?
     /// Backs the Overview sub-tab's totals + chart/category breakdown — see
     /// `overviewSubTabContent`. Owned here, not by either of those two views,
     /// so they can share one loaded instance and one `.task` lifecycle, the
@@ -256,6 +257,14 @@ struct BudgetDetailView: View {
             }
             await reviewViewModel?.observePushEvents()
         }
+        .task {
+            // The Transfers side of Review, built here for the same reason: its count backs the tab's badge.
+            guard let authenticatedRESTClient, let viewModel else { return }
+            if transferViewModel == nil {
+                transferViewModel = TransferSuggestionViewModel(budgetProfileID: viewModel.profile.id, restClient: authenticatedRESTClient)
+            }
+            await transferViewModel?.observePushEvents()
+        }
     }
 
     /// Both Fixed and Variable require a payment method to submit, so with
@@ -297,7 +306,7 @@ struct BudgetDetailView: View {
             }
             .tabItem { Label(BudgetSection.review.title, systemImage: BudgetSection.review.systemImage) }
             .tag(BudgetSection.review)
-            .badge(reviewViewModel?.pendingReviews.count ?? 0)
+            .badge((reviewViewModel?.pendingReviews.count ?? 0) + (transferViewModel?.suggestions.count ?? 0))
 
             NavigationStack {
                 reportsContent
@@ -655,6 +664,7 @@ struct BudgetDetailView: View {
     private func reviewContent(viewModel: BudgetDetailViewModel) -> some View {
         TransactionReviewListView(
             viewModel: reviewViewModel,
+            transferViewModel: transferViewModel,
             periods: viewModel.periods,
             currentPeriodID: viewModel.currentPeriod?.id,
             currencyCode: currencyCode,

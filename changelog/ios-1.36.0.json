@@ -561,6 +561,11 @@
       "changeType": "fixed",
       "summaryEn": "A card linked to your bank that hasn't reported its balance yet now says it is waiting for the bank, instead of asking you to type the amount.",
       "summaryEs": "Una tarjeta vinculada a tu banco que aún no informa su saldo ahora dice que espera al banco, en lugar de pedirte que escribas el monto."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "Review has a new Transfers side. Moves the app can't place on its own, like the same amount going in and out or the same transfer repeating, wait there for you to say whether they stayed yours. You're notified when new ones appear, and nothing changes until you answer.",
+      "summaryEs": "Revisión tiene un lado nuevo, Traspasos. Los movimientos que la app no puede ubicar sola, como el mismo monto que entra y sale o el mismo traspaso repetido, esperan ahí a que digas si siguieron siendo tuyos. Recibes un aviso cuando aparecen nuevos y nada cambia hasta que respondas."
     }
   ]
 }
