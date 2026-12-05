@@ -117,7 +117,7 @@ struct PeriodReportView: View {
         let method = viewModel.paymentMethods.first { $0.id == card.paymentMethodID }
         let name = method.map { $0.alias.isEmpty ? $0.name : $0.alias } ?? ""
         let asOf = method.flatMap { $0.bankLinked && $0.hasBalanceAsOf ? $0.balanceAsOf.date : nil }
-        return PeriodCardsCard.Entry(name: name, card: card, bankAsOf: asOf)
+        return PeriodCardsCard.Entry(name: name, card: card, bankAsOf: asOf, bankLinked: method?.bankLinked ?? false)
     }
 }
 

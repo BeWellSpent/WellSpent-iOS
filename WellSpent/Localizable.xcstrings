@@ -12867,6 +12867,22 @@
         }
       }
     },
+    "Waiting for your bank's balance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for your bank's balance"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando el saldo de tu banco"
+          }
+        }
+      }
+    },
     "Charged and paid matched" : {
       "localizations" : {
         "en" : {

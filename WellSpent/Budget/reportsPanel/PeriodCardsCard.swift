@@ -8,8 +8,10 @@ struct PeriodCardsCard: View {
         var id: String { card.paymentMethodID }
         let name: String
         let card: ReportsRESTMapping.CardOwed
-        /// When the bank last reported this card's balance; nil for a manual card.
+        /// When the bank last reported this card's balance; nil for a manual card or before the first report.
         let bankAsOf: Date?
+        /// Linked to the bank: its balance is the bank's, never typed in.
+        var bankLinked: Bool = false
     }
 
     let total: Wellspent_V1_Money?
@@ -48,6 +50,7 @@ struct PeriodCardsCard: View {
                     .accessibilityIdentifier("periodCardsAsOf")
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("periodCardsCard")
     }
 
@@ -59,7 +62,11 @@ struct PeriodCardsCard: View {
                 Text(verbatim: format(owed)).font(.footnote.weight(.semibold)).monospacedDigit()
             }
         case .setBalance:
-            Text("Set the amount owed in Payment Methods").font(.caption).foregroundStyle(.orange)
+            if entry.bankLinked {
+                Text("Waiting for your bank's balance").font(.caption).foregroundStyle(.secondary)
+            } else {
+                Text("Set the amount owed in Payment Methods").font(.caption).foregroundStyle(.orange)
+            }
         case .noPayments:
             Text("No payments recorded").font(.caption).foregroundStyle(.secondary)
         }

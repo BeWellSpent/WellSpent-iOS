@@ -556,6 +556,11 @@
       "changeType": "fixed",
       "summaryEn": "A credit card linked to your bank no longer asks you to type what you owe; it shows the bank's balance and when it was last updated.",
       "summaryEs": "Una tarjeta de crédito vinculada a tu banco ya no te pide escribir lo que debes; muestra el saldo del banco y cuándo se actualizó por última vez."
+    },
+    {
+      "changeType": "fixed",
+      "summaryEn": "A card linked to your bank that hasn't reported its balance yet now says it is waiting for the bank, instead of asking you to type the amount.",
+      "summaryEs": "Una tarjeta vinculada a tu banco que aún no informa su saldo ahora dice que espera al banco, en lugar de pedirte que escribas el monto."
     }
   ]
 }

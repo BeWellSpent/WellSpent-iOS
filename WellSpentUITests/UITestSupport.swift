@@ -63,7 +63,13 @@ func finishBudgetSetup(_ app: XCUIApplication, paymentMethodName: String? = nil,
         XCTAssertTrue(nameField.waitForExistence(timeout: 10), "expected the Payment Methods step")
         nameField.tap()
         nameField.typeText(paymentMethodName)
-        if let paymentTypeID { app.buttons["setupPaymentType_\(paymentTypeID)"].tap() }
+        if let paymentTypeID {
+            // The keyboard covers the type chips, so a tap would land on it.
+            nameField.typeText("\n")
+            let chip = app.buttons["setupPaymentType_\(paymentTypeID)"]
+            XCTAssertTrue(chip.waitForExistence(timeout: 5) && chip.isHittable, "expected the payment type chip to be tappable")
+            chip.tap()
+        }
         // A credit card asks what is owed on it; 0 is a card paid off.
         let owed = app.textFields["setupOpeningBalanceField"]
         if owed.waitForExistence(timeout: 2) { owed.tap(); owed.typeText("0") }
