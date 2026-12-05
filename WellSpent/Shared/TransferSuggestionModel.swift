@@ -48,7 +48,7 @@ enum TransferSuggestionMapping {
             description: s.description,
             total: BudgetRESTMapping.money(from: s.total),
             rows: s.rows.map {
-                .init(id: $0.id, name: $0.name, amount: BudgetRESTMapping.money(from: $0.amount),
+                TransferSuggestionItem.Row(id: $0.id, name: $0.name, amount: BudgetRESTMapping.money(from: $0.amount),
                       date: $0.date.flatMap { Google_Protobuf_Timestamp(restDate: $0)?.dateOnly }, account: $0.account)
             }
         )
