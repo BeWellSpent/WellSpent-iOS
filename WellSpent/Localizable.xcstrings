@@ -831,7 +831,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ arrastrados de períodos anteriores"
+            "value" : "%@ restante de períodos anteriores"
           }
         }
       }
