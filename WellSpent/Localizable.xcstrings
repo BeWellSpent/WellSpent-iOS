@@ -820,6 +820,22 @@
         }
       }
     },
+    "%@ brought in from earlier periods" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ brought in from earlier periods"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ arrastrados de períodos anteriores"
+          }
+        }
+      }
+    },
     "%@ saved of %@" : {
       "localizations" : {
         "en" : {

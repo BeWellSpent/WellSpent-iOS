@@ -31,6 +31,15 @@ struct HomeOverviewCalculationsTests {
         #expect(Calc.savedStatus(saved: (50, 0), planned: (0, 0)) == .neutral)
     }
 
+    @Test("Brought in from earlier: green when ahead, red when a shortfall is carried, neutral at zero")
+    func broughtInStatus() {
+        #expect(Calc.broughtInStatus((500, 0)) == .met)
+        #expect(Calc.broughtInStatus((0, 1)) == .met)
+        #expect(Calc.broughtInStatus((-800, 0)) == .over)
+        #expect(Calc.broughtInStatus((0, -1)) == .over)
+        #expect(Calc.broughtInStatus((0, 0)) == .neutral)
+    }
+
     @Test("Income: met once all planned income arrived, otherwise neutral, never a warning")
     func incomeStatus() {
         #expect(Calc.incomeStatus(received: (3400, 0), planned: (3400, 0)) == .met)

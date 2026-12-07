@@ -60,6 +60,12 @@ nonisolated enum HomeOverviewCalculations {
 
     /// Saved against planned savings: met once the plan is reached, short
     /// while it isn't, neutral when nothing was planned.
+    /// What a person brings in from earlier periods: green when ahead, red when a shortfall is still carried, neutral at zero.
+    static func broughtInStatus(_ amount: Amount) -> LineStatus {
+        let value = decimal(amount)
+        return value > 0 ? .met : (value < 0 ? .over : .neutral)
+    }
+
     static func savedStatus(saved: Amount, planned: Amount) -> LineStatus {
         guard decimal(planned) > 0 else { return .neutral }
         return decimal(saved) >= decimal(planned) ? .met : .short
