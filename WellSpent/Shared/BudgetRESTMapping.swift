@@ -491,6 +491,9 @@ nonisolated enum BudgetRESTMapping {
         var unplanned: Wellspent_V1_Money? = nil
         var fixedToPay: Wellspent_V1_Money? = nil
         var leftAfterBills: Wellspent_V1_Money? = nil
+        /// The sum of this person's left after bills over every earlier period (signed). Nil from an older server,
+        /// or on the person's first active period, so the line simply doesn't show.
+        var broughtIn: Wellspent_V1_Money? = nil
     }
 
     /// The Plan tab's extra figures: planned amounts belonging to no one, the
@@ -527,7 +530,8 @@ nonisolated enum BudgetRESTMapping {
                 expensesActual: $0.expensesActual.map(money(from:)),
                 plannedSpent: $0.plannedSpent.map(money(from:)), overPlan: $0.overPlan.map(money(from:)),
                 unplanned: $0.unplanned.map(money(from:)), fixedToPay: $0.fixedToPay.map(money(from:)),
-                leftAfterBills: $0.leftAfterBills.map(money(from:))
+                leftAfterBills: $0.leftAfterBills.map(money(from:)),
+                broughtIn: $0.broughtIn.map(money(from:))
             )
         }
     }

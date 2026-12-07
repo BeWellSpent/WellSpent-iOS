@@ -258,7 +258,7 @@ final class ExpenseOverviewViewModel {
         unattributed: Wellspent_V1_Money?,
         remainderPlan: Wellspent_V1_Money?
     )? {
-        guard let output = try? await restClient.getExpenseSummary(.init(path: .init(id: budgetPeriodID), query: .init(focusedView: focusedView))),
+        guard let output = try? await restClient.getExpenseSummary(.init(path: .init(id: budgetPeriodID), query: .init(focusedView: focusedView, includeBroughtIn: true))),
               case .ok(let ok) = output, let body = try? ok.body.json else { return nil }
         return (
             BudgetRESTMapping.expenseSummary(from: body),

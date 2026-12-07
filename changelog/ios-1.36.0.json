@@ -571,6 +571,11 @@
       "changeType": "fixed",
       "summaryEn": "In Bank connections only the ••• button opens a bank's actions, and connecting a bank you already have now points you to Manage accounts instead of creating a second copy.",
       "summaryEs": "En Conexiones bancarias solo el botón ••• abre las acciones de un banco, y conectar un banco que ya tienes ahora te indica Administrar cuentas en lugar de crear una copia."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "Home shows what each person brings in from earlier periods: the leftover, or the shortfall still carried from overspent months.",
+      "summaryEs": "Inicio muestra lo que cada persona trae de períodos anteriores: el sobrante, o el faltante que sigue arrastrándose de meses con exceso de gasto."
     }
   ]
 }

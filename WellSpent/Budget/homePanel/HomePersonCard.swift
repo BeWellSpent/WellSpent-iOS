@@ -79,6 +79,15 @@ struct HomePersonCard: View {
                 )
                 .accessibilityIdentifier("homePersonIncome_\(person.userName)")
 
+                if let broughtIn = summary.broughtIn.map(TransactionAmountFormatting.tuple(from:)) {
+                    line(
+                        Text("\(signed(broughtIn)) brought in from earlier periods"),
+                        systemImage: isNegative(broughtIn) ? "arrow.uturn.backward" : "arrow.uturn.forward",
+                        status: Calc.broughtInStatus(broughtIn)
+                    )
+                    .accessibilityIdentifier("homePersonBroughtIn_\(person.userName)")
+                }
+
                 if let left {
                     Divider()
                     Group {
@@ -143,6 +152,11 @@ struct HomePersonCard: View {
     private func isZero(_ amount: Amount) -> Bool { amount == (units: 0, nanos: 0) }
 
     private func isNegative(_ amount: Amount) -> Bool { amount.units < 0 || amount.nanos < 0 }
+
+    /// "+$500" or "−$800": the direction is the point of this line, so it is always spelled out (nothing for zero).
+    private func signed(_ amount: Amount) -> String {
+        isZero(amount) ? format(amount) : (isNegative(amount) ? "\u{2212}" : "+") + format(amount)
+    }
 
     private func format(_ amount: Amount) -> String {
         let magnitude = (units: abs(amount.units), nanos: abs(amount.nanos))
