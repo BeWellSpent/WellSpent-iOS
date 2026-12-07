@@ -831,7 +831,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ arrastrados de períodos anteriores"
+            "value" : "%@ restante de períodos anteriores"
           }
         }
       }
@@ -12511,6 +12511,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Traído de períodos anteriores"
+          }
+        }
+      }
+    },
+    "Paid toward earlier card debt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid toward earlier card debt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagado de deuda anterior en tarjetas"
+          }
+        }
+      }
+    },
+    "Cash after card payments" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cash after card payments"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efectivo tras pagos de tarjetas"
           }
         }
       }

@@ -31,6 +31,9 @@ nonisolated enum ReportsRESTMapping {
         /// Owed across the credit cards in scope at this period's end, and each card's own line; nil when locked or from older servers.
         var cardsOwed: Wellspent_V1_Money? = nil
         var cards: [CardOwed] = []
+        /// Earlier card debt this period's payments cleared, and left after bills less that; nil when no card has a figure.
+        var paidToEarlierDebt: Wellspent_V1_Money? = nil
+        var cashAfterCardPayments: Wellspent_V1_Money? = nil
     }
 
     struct CardOwed: Equatable {
@@ -133,7 +136,9 @@ nonisolated enum ReportsRESTMapping {
                        cards: ($0.value2.cards ?? []).map {
                            CardOwed(paymentMethodID: $0.paymentMethodId, owed: $0.owed.map(BudgetRESTMapping.money(from:)),
                                     status: CardOwed.Status(rawValue: $0.status.rawValue) ?? .setBalance)
-                       })
+                       },
+                       paidToEarlierDebt: $0.value2.paidToEarlierDebt.map(BudgetRESTMapping.money(from:)),
+                       cashAfterCardPayments: $0.value2.cashAfterCardPayments.map(BudgetRESTMapping.money(from:)))
             },
             movers: r.movers.map {
                 Mover(categoryID: $0.categoryId, current: BudgetRESTMapping.money(from: $0.current), average: BudgetRESTMapping.money(from: $0.average),

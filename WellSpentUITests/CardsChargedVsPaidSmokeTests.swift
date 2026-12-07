@@ -42,6 +42,9 @@ final class CardsChargedVsPaidSmokeTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["periodLeftAfterBills"].waitForExistence(timeout: 20), "Reports should open on the Period tab with left after bills")
         // A manual card with a 0 opening balance and no payment recorded says so instead of showing a figure.
         XCTAssertTrue(app.descendants(matching: .any)["flowsCard_UITest Card"].waitForExistence(timeout: 10), "the Period tab should list the card with its balance state")
+        // With no card figure there is no card debt to have paid, so the two debt-paid lines stay hidden.
+        XCTAssertFalse(app.descendants(matching: .any)["periodPaidToEarlierDebt"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["periodCashAfterCardPayments"].exists)
         // The rest of the flows, including what the card charge did to what is owed, sit behind Details.
         app.buttons["flowsDetailsToggle"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["flowsCardsOwed"].waitForExistence(timeout: 10), "Details should show the owed-on-cards line")

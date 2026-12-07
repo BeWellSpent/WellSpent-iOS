@@ -576,6 +576,11 @@
       "changeType": "added",
       "summaryEn": "Home shows what each person brings in from earlier periods: the leftover, or the shortfall still carried from overspent months.",
       "summaryEs": "Inicio muestra lo que cada persona trae de períodos anteriores: el sobrante, o el faltante que sigue arrastrándose de meses con exceso de gasto."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "Reports' Period tab now shows how much earlier card debt that period's payments cleared and the cash left after those payments, under Left after bills.",
+      "summaryEs": "La pestaña Período de Reportes ahora muestra cuánta deuda anterior en tarjetas saldaron los pagos de ese período y el efectivo restante tras esos pagos, bajo Disponible tras facturas."
     }
   ]
 }
