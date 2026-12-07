@@ -90,6 +90,8 @@ struct PeriodReportView: View {
             if let left = period.leftAfterBills {
                 PeriodLeftCard(
                     leftAfterBills: left,
+                    paidToEarlierDebt: period.paidToEarlierDebt,
+                    cashAfterCardPayments: period.cashAfterCardPayments,
                     broughtIn: PeriodReportSelection.broughtIn(in: report.periods, at: index),
                     available: period.leftRunningTotal,
                     currencyCode: viewModel.currencyCode,
