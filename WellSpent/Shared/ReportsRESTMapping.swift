@@ -27,13 +27,16 @@ nonisolated enum ReportsRESTMapping {
         var flows: Flows? = nil
         /// The period's left after bills and its running sum over the periods shown (signed); nil when locked or from older servers.
         var leftAfterBills: Wellspent_V1_Money? = nil
-        var leftRunningTotal: Wellspent_V1_Money? = nil
         /// Owed across the credit cards in scope at this period's end, and each card's own line; nil when locked or from older servers.
         var cardsOwed: Wellspent_V1_Money? = nil
         var cards: [CardOwed] = []
-        /// Earlier card debt this period's payments cleared, and left after bills less that; nil when no card has a figure.
-        var paidToEarlierDebt: Wellspent_V1_Money? = nil
-        var cashAfterCardPayments: Wellspent_V1_Money? = nil
+        /// Real cash at the period's end (now while in progress): checking and its change, savings, and what card
+        /// payments cleared of earlier months' and pre-budget debt. Nil when unknown or from older servers.
+        var checkingBalance: Wellspent_V1_Money? = nil
+        var checkingChange: Wellspent_V1_Money? = nil
+        var savingsBalance: Wellspent_V1_Money? = nil
+        var paidToEarlierMonths: Wellspent_V1_Money? = nil
+        var paidBeforeTracking: Wellspent_V1_Money? = nil
     }
 
     struct CardOwed: Equatable {
@@ -131,14 +134,16 @@ nonisolated enum ReportsRESTMapping {
                        categories: $0.value2.categories.map(categoryAmount(from:)),
                        flows: $0.value2.flows.map(flows(from:)),
                        leftAfterBills: $0.value2.leftAfterBills.map(BudgetRESTMapping.money(from:)),
-                       leftRunningTotal: $0.value2.leftRunningTotal.map(BudgetRESTMapping.money(from:)),
                        cardsOwed: $0.value2.cardsOwed.map(BudgetRESTMapping.money(from:)),
                        cards: ($0.value2.cards ?? []).map {
                            CardOwed(paymentMethodID: $0.paymentMethodId, owed: $0.owed.map(BudgetRESTMapping.money(from:)),
                                     status: CardOwed.Status(rawValue: $0.status.rawValue) ?? .setBalance)
                        },
-                       paidToEarlierDebt: $0.value2.paidToEarlierDebt.map(BudgetRESTMapping.money(from:)),
-                       cashAfterCardPayments: $0.value2.cashAfterCardPayments.map(BudgetRESTMapping.money(from:)))
+                       checkingBalance: $0.value2.checkingBalance.map(BudgetRESTMapping.money(from:)),
+                       checkingChange: $0.value2.checkingChange.map(BudgetRESTMapping.money(from:)),
+                       savingsBalance: $0.value2.savingsBalance.map(BudgetRESTMapping.money(from:)),
+                       paidToEarlierMonths: $0.value2.paidToEarlierMonths.map(BudgetRESTMapping.money(from:)),
+                       paidBeforeTracking: $0.value2.paidBeforeTracking.map(BudgetRESTMapping.money(from:)))
             },
             movers: r.movers.map {
                 Mover(categoryID: $0.categoryId, current: BudgetRESTMapping.money(from: $0.current), average: BudgetRESTMapping.money(from: $0.average),

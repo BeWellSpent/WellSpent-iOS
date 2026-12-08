@@ -32,17 +32,27 @@ struct EditPaymentMethodView: View {
                     }
                 }
 
-                if viewModel.isManualCreditCard {
+                if viewModel.isManualBalanceAccount {
                     Section {
-                        TextField("Amount owed today", text: $viewModel.openingBalanceText)
-                            .keyboardType(.decimalPad)
-                            .accessibilityIdentifier("editPaymentMethodOpeningBalanceField")
+                        Group {
+                            if viewModel.isCard {
+                                TextField("Amount owed today", text: $viewModel.openingBalanceText)
+                            } else {
+                                TextField("Balance today", text: $viewModel.openingBalanceText)
+                            }
+                        }
+                        .keyboardType(.decimalPad)
+                        .accessibilityIdentifier("editPaymentMethodOpeningBalanceField")
                     } footer: {
-                        Text("What you owe on this card right now. Reports counts charges and payments from today onward.")
+                        if viewModel.isCard {
+                            Text("What you owe on this card right now. Reports counts charges and payments from today onward.")
+                        } else {
+                            Text("The money in this account right now, so Home can show your real cash.")
+                        }
                     }
                 }
 
-                if viewModel.isBankCreditCard {
+                if viewModel.isBankBalanceAccount {
                     Section {
                         if let asOf = viewModel.bankBalanceAsOf {
                             Text("Balance from your bank, as of \(asOf.formatted(date: .abbreviated, time: .shortened))")

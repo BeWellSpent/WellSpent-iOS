@@ -62,10 +62,22 @@ struct AddPaymentMethodOpeningBalanceTests {
         #expect(!viewModel.canSubmit)
     }
 
-    @Test("other types never ask")
-    func debitDoesNotAsk() {
+    @Test("checking and savings ask for their balance too")
+    func checkingAndSavingsAsk() {
+        for type in [Wellspent_V1_PaymentType.debit, .bankTransfer] {
+            let viewModel = credit()
+            viewModel.type = type
+            #expect(viewModel.asksForOpeningBalance)
+            #expect(!viewModel.canSubmit)
+            viewModel.openingBalanceText = "1000"
+            #expect(viewModel.canSubmit)
+        }
+    }
+
+    @Test("cash and wallets never ask")
+    func cashDoesNotAsk() {
         let viewModel = credit()
-        viewModel.type = .debit
+        viewModel.type = .cash
         #expect(!viewModel.asksForOpeningBalance)
         #expect(viewModel.canSubmit)
     }

@@ -13,12 +13,14 @@ final class EditPaymentMethodViewModel {
     var name: String
     var alias: String
     var color: String
-    /// What is owed on a manual credit card; blank leaves it as it is. A bank-linked card's balance is the bank's.
+    /// A manual account's balance (owed on a card, cash in checking or savings); blank leaves it as it is. A bank-linked one's is the bank's.
     var openingBalanceText: String
 
-    let isManualCreditCard: Bool
-    /// A credit card linked to the bank: its balance is the bank's, so there is nothing to type.
-    let isBankCreditCard: Bool
+    let isManualBalanceAccount: Bool
+    /// An account linked to the bank: its balance is the bank's, so there is nothing to type.
+    let isBankBalanceAccount: Bool
+    /// A card's balance is what is owed; any other account's is the money in it.
+    let isCard: Bool
     /// When the bank last reported this card's balance; nil before the first sync.
     let bankBalanceAsOf: Date?
 
@@ -37,8 +39,9 @@ final class EditPaymentMethodViewModel {
         self.name = method.name
         self.alias = method.alias
         self.color = method.color
-        self.isManualCreditCard = method.type == .credit && !method.bankLinked
-        self.isBankCreditCard = method.type == .credit && method.bankLinked
+        self.isManualBalanceAccount = PaymentTypeLabel.holdsBalance(method.type) && !method.bankLinked
+        self.isBankBalanceAccount = PaymentTypeLabel.holdsBalance(method.type) && method.bankLinked
+        self.isCard = method.type == .credit
         self.bankBalanceAsOf = method.hasBalanceAsOf ? method.balanceAsOf.date : nil
         let opening = method.hasBalanceOwed && method.balanceSource == "manual"
             ? MoneyInput.formatForEditing(units: method.balanceOwed.units, nanos: method.balanceOwed.nanos) : ""
@@ -67,7 +70,7 @@ final class EditPaymentMethodViewModel {
                 return nil
             }
             var saved = BudgetRESTMapping.paymentMethod(from: body.method)
-            if isManualCreditCard, openingBalanceText != originalOpeningBalanceText {
+            if isManualBalanceAccount, openingBalanceText != originalOpeningBalanceText {
                 guard let amount = MoneyInput.parseAmount(openingBalanceText) else {
                     errorMessage = "Enter the amount owed as a number."
                     return nil

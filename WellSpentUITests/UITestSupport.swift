@@ -58,23 +58,34 @@ func finishBudgetSetup(_ app: XCUIApplication, paymentMethodName: String? = nil,
 
     skip(after: "setupPersonNameField")
 
-    if let paymentMethodName {
+    let checkingTypeID = 3 // Wellspent_V1_PaymentType.debit
+    func addPaymentMethod(name: String, typeID: Int?, balance: String) {
         let nameField = app.textFields["setupPaymentMethodNameField"]
         XCTAssertTrue(nameField.waitForExistence(timeout: 10), "expected the Payment Methods step")
         nameField.tap()
-        nameField.typeText(paymentMethodName)
-        if let paymentTypeID {
+        nameField.typeText(name)
+        if let typeID {
             // The keyboard covers the type chips, so a tap would land on it.
             nameField.typeText("\n")
-            let chip = app.buttons["setupPaymentType_\(paymentTypeID)"]
+            let chip = app.buttons["setupPaymentType_\(typeID)"]
             XCTAssertTrue(chip.waitForExistence(timeout: 5) && chip.isHittable, "expected the payment type chip to be tappable")
             chip.tap()
         }
-        // A credit card asks what is owed on it; 0 is a card paid off.
-        let owed = app.textFields["setupOpeningBalanceField"]
-        if owed.waitForExistence(timeout: 2) { owed.tap(); owed.typeText("0") }
+        // Cards, checking and savings ask for today's balance; 0 is a card paid off.
+        let opening = app.textFields["setupOpeningBalanceField"]
+        if opening.waitForExistence(timeout: 2) { opening.tap(); opening.typeText(balance) }
         app.buttons["setupAddPaymentMethodButton"].tap()
-        XCTAssertTrue(app.staticTexts[paymentMethodName].waitForExistence(timeout: 10), "expected the payment method to be added")
+        XCTAssertTrue(app.staticTexts[name].waitForExistence(timeout: 10), "expected the payment method to be added")
+    }
+
+    if let paymentMethodName {
+        addPaymentMethod(name: paymentMethodName, typeID: paymentTypeID, balance: paymentTypeID == checkingTypeID ? "1000" : "0")
+    }
+    // Setup cannot finish without the checking account pay goes into, with its balance.
+    if paymentTypeID != checkingTypeID {
+        XCTAssertTrue(anchor("setupNeedsChecking").waitForExistence(timeout: 10), "setup should ask for a checking account")
+        XCTAssertFalse(app.buttons["setupSkipButton"].isEnabled, "Continue should wait for a checking account")
+        addPaymentMethod(name: "UITest Checking", typeID: checkingTypeID, balance: "1000")
     }
     skip(after: "setupPaymentMethodNameField")
     skip(after: "setupIncomeNameField")

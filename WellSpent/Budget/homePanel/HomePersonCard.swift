@@ -79,15 +79,6 @@ struct HomePersonCard: View {
                 )
                 .accessibilityIdentifier("homePersonIncome_\(person.userName)")
 
-                if let broughtIn = summary.broughtIn.map(TransactionAmountFormatting.tuple(from:)) {
-                    line(
-                        Text("\(signed(broughtIn)) brought in from earlier periods"),
-                        systemImage: isNegative(broughtIn) ? "arrow.uturn.backward" : "arrow.uturn.forward",
-                        status: Calc.broughtInStatus(broughtIn)
-                    )
-                    .accessibilityIdentifier("homePersonBroughtIn_\(person.userName)")
-                }
-
                 if let left {
                     Divider()
                     Group {
@@ -99,12 +90,47 @@ struct HomePersonCard: View {
                     }
                     .accessibilityIdentifier("homePersonLeftAfterBills_\(person.userName)")
                 }
+
+                cashLines
             }
             .font(.subheadline)
             .monospacedDigit()
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("homePersonCard_\(person.userName)")
+    }
+
+    /// Your cash: checking and its change, savings, then what card payments cleared of earlier debt. Every figure is the server's.
+    @ViewBuilder
+    private var cashLines: some View {
+        Divider()
+        Text("Your cash")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        if let checking = summary.checkingBalance.map(TransactionAmountFormatting.tuple(from:)) {
+            let change = summary.checkingChange.map(TransactionAmountFormatting.tuple(from:)) ?? (units: 0, nanos: 0)
+            line(
+                Text("\(format(checking)) in checking, \(signed(change)) this period"),
+                systemImage: "building.columns",
+                status: Calc.directionStatus(change)
+            )
+            .accessibilityIdentifier("homePersonChecking_\(person.userName)")
+        } else {
+            line(Text("Add the checking account your pay goes into to see your real cash"), systemImage: "building.columns", status: .short)
+                .accessibilityIdentifier("homePersonNeedsChecking_\(person.userName)")
+        }
+        if let savings = summary.savingsBalance.map(TransactionAmountFormatting.tuple(from:)) {
+            line(Text("\(format(savings)) in savings"), systemImage: "banknote", status: .neutral)
+                .accessibilityIdentifier("homePersonSavings_\(person.userName)")
+        }
+        if let paid = summary.paidToEarlierMonths.map(TransactionAmountFormatting.tuple(from:)), !isZero(paid) {
+            line(Text("\(format(paid)) paid on cards for earlier months"), systemImage: "creditcard", status: .over)
+                .accessibilityIdentifier("homePersonPaidEarlier_\(person.userName)")
+        }
+        if let before = summary.paidBeforeTracking.map(TransactionAmountFormatting.tuple(from:)), !isZero(before) {
+            line(Text("\(format(before)) paid on cards for spending before tracking"), systemImage: "clock.arrow.circlepath", status: .neutral)
+                .accessibilityIdentifier("homePersonPaidBeforeTracking_\(person.userName)")
+        }
     }
 
     /// Plan used (capped per category on the server), bills still to pay, then spending over and outside the plan.

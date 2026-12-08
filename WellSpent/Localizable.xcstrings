@@ -820,22 +820,6 @@
         }
       }
     },
-    "%@ brought in from earlier periods" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ brought in from earlier periods"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ restante de períodos anteriores"
-          }
-        }
-      }
-    },
     "%@ saved of %@" : {
       "localizations" : {
         "en" : {
@@ -12499,50 +12483,274 @@
         }
       }
     },
-    "Brought in from earlier" : {
+    "Balance today" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brought in from earlier"
+            "value" : "Balance today"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Traído de períodos anteriores"
+            "value" : "Saldo hoy"
           }
         }
       }
     },
-    "Paid toward earlier card debt" : {
+    "The money in this account right now, so Home can show your real cash." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paid toward earlier card debt"
+            "value" : "The money in this account right now, so Home can show your real cash."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pagado de deuda anterior en tarjetas"
+            "value" : "El dinero en esta cuenta ahora mismo, para que Inicio muestre tu efectivo real."
           }
         }
       }
     },
-    "Cash after card payments" : {
+    "The money in this account right now, so Home can show your real cash. An account linked to your bank uses the bank's balance instead." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cash after card payments"
+            "value" : "The money in this account right now, so Home can show your real cash. An account linked to your bank uses the bank's balance instead."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Efectivo tras pagos de tarjetas"
+            "value" : "El dinero en esta cuenta ahora mismo, para que Inicio muestre tu efectivo real. Una cuenta vinculada a tu banco usa el saldo del banco."
+          }
+        }
+      }
+    },
+    "Add the checking account your pay goes into, with today's balance, so Home can show your real cash." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the checking account your pay goes into, with today's balance, so Home can show your real cash."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega la cuenta corriente donde recibes tu sueldo, con su saldo de hoy, para que Inicio muestre tu efectivo real."
+          }
+        }
+      }
+    },
+    "Your cash" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your cash"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu efectivo"
+          }
+        }
+      }
+    },
+    "%@ in checking, %@ this period" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ in checking, %2$@ this period"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ en cuenta corriente, %2$@ este período"
+          }
+        }
+      }
+    },
+    "Add the checking account your pay goes into to see your real cash" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the checking account your pay goes into to see your real cash"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega la cuenta corriente donde recibes tu sueldo para ver tu efectivo real"
+          }
+        }
+      }
+    },
+    "Add the checking account your pay goes into to see your real cash." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the checking account your pay goes into to see your real cash."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega la cuenta corriente donde recibes tu sueldo para ver tu efectivo real."
+          }
+        }
+      }
+    },
+    "%@ in savings" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in savings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ en ahorros"
+          }
+        }
+      }
+    },
+    "%@ paid on cards for earlier months" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ paid on cards for earlier months"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pagado en tarjetas por meses anteriores"
+          }
+        }
+      }
+    },
+    "%@ paid on cards for spending before tracking" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ paid on cards for spending before tracking"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pagado en tarjetas por gastos previos al seguimiento"
+          }
+        }
+      }
+    },
+    "Checking" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta corriente"
+          }
+        }
+      }
+    },
+    "Change this period" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change this period"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambio este período"
+          }
+        }
+      }
+    },
+    "Paid on cards for earlier months" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid on cards for earlier months"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagado en tarjetas por meses anteriores"
+          }
+        }
+      }
+    },
+    "Paid on cards for spending before tracking" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid on cards for spending before tracking"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagado en tarjetas por gastos previos al seguimiento"
+          }
+        }
+      }
+    },
+    "left after bills" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "left after bills"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "disponible tras facturas"
+          }
+        }
+      }
+    },
+    "Left after bills is the real cash each period ended with, once its bills and card balances were paid." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left after bills is the real cash each period ended with, once its bills and card balances were paid."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponible tras facturas es el efectivo real con el que terminó cada período, una vez pagadas sus facturas y saldos de tarjetas."
           }
         }
       }
@@ -12799,70 +13007,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hasta ahora"
-          }
-        }
-      }
-    },
-    "available" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "available"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "disponible"
-          }
-        }
-      }
-    },
-    "Available" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Available"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disponible"
-          }
-        }
-      }
-    },
-    "Still behind from earlier periods." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Still behind from earlier periods."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún vas atrasado de períodos anteriores."
-          }
-        }
-      }
-    },
-    "Available is where each period ended up, counting every period in this list before it." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Available is where each period ended up, counting every period in this list before it."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disponible es cómo terminó cada período, contando todos los anteriores de esta lista."
           }
         }
       }
