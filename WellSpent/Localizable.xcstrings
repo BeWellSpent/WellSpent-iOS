@@ -12755,6 +12755,70 @@
         }
       }
     },
+    "Paused" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa"
+          }
+        }
+      }
+    },
+    "Reconnect" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnect"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconectar"
+          }
+        }
+      }
+    },
+    "%@ hasn't used WellSpent since %@, so syncing is paused. It resumes when they're back; after 60 days the link is disconnected." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ hasn't used WellSpent since %2$@, so syncing is paused. It resumes when they're back; after 60 days the link is disconnected."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ no usa WellSpent desde el %2$@, así que la sincronización está en pausa. Se reanuda cuando vuelva; a los 60 días la conexión se desconecta."
+          }
+        }
+      }
+    },
+    "Disconnected %@ after 60 days without using WellSpent. Nothing imported was lost." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnected %@ after 60 days without using WellSpent. Nothing imported was lost."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desconectada el %@ tras 60 días sin usar WellSpent. No se perdió nada de lo importado."
+          }
+        }
+      }
+    },
     "Still owed on cards" : {
       "localizations" : {
         "en" : {

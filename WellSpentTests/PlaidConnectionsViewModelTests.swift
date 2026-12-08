@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import WellSpentAPI
 import WellSpentREST
@@ -107,5 +108,46 @@ struct PlaidConnectionsViewModelBudgetScopeTests {
         ])
 
         #expect(viewModel.visibleWarnings.count == 2)
+    }
+
+    // MARK: inactivity (#141)
+
+    private func budgetScoped() -> PlaidConnectionsViewModel {
+        PlaidConnectionsViewModel(restClient: RESTClient.makePublicClient(baseURL: "http://localhost:1"), budgetProfileID: "budget-1")
+    }
+
+    @Test("a paused link names its owner and when they were last here")
+    func pausedCaption() {
+        let viewModel = budgetScoped()
+        let since = Date(timeIntervalSince1970: 1_793_000_000)
+        let link = Wellspent_V1_PlaidConnection.with { $0.id = "c1"; $0.ownerName = "Sam"; $0.status = "active" }
+        viewModel.setStateForTesting(connections: [link], inactivity: ["c1": .init(paused: true, inactiveSince: since)])
+
+        #expect(viewModel.isPausedForInactivity(link))
+        #expect(!viewModel.isDisconnectedForInactivity(link))
+        #expect(viewModel.inactivityCaption(for: link) == PlaidInactivityText.paused(owner: "Sam", since: since))
+        #expect(viewModel.inactivityCaption(for: link)?.hasPrefix("Sam") == true)
+    }
+
+    @Test("a link disconnected for inactivity says when, and is not paused")
+    func disconnectedCaption() {
+        let viewModel = budgetScoped()
+        let at = Date(timeIntervalSince1970: 1_796_000_000)
+        let link = Wellspent_V1_PlaidConnection.with { $0.id = "c2"; $0.ownerName = "Me"; $0.status = "disconnected"; $0.isOwner = true }
+        viewModel.setStateForTesting(connections: [link], inactivity: ["c2": .init(disconnectedForInactivity: true, disconnectedAt: at)])
+
+        #expect(viewModel.isDisconnectedForInactivity(link))
+        #expect(!viewModel.isPausedForInactivity(link))
+        #expect(viewModel.inactivityCaption(for: link) == PlaidInactivityText.disconnected(at: at))
+    }
+
+    @Test("an ordinary link has no inactivity caption")
+    func ordinaryLink() {
+        let viewModel = budgetScoped()
+        let link = Wellspent_V1_PlaidConnection.with { $0.id = "c3"; $0.status = "active" }
+        viewModel.setStateForTesting(connections: [link], inactivity: ["c3": .init()])
+
+        #expect(viewModel.inactivityCaption(for: link) == nil)
+        #expect(!viewModel.isPausedForInactivity(link))
     }
 }

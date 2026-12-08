@@ -15,6 +15,11 @@ struct PlaidConnectionRow: View {
     let onDisconnect: () -> Void
     let onResync: () -> Void
     let onSync: () -> Void
+    /// Why the link is paused or was disconnected for inactivity (#141); nil otherwise.
+    var inactivityCaption: String? = nil
+    var isPaused = false
+    /// Offered only to the owner of a link disconnected for inactivity.
+    var onReconnect: (() -> Void)? = nil
 
     /// Not `static` — must be rebuilt with the current locale on every
     /// access so a language change (which can happen without relaunching
@@ -51,13 +56,24 @@ struct PlaidConnectionRow: View {
                     (connection.institutionName.isEmpty ? Text("Unknown bank") : Text(connection.institutionName))
                         .font(.subheadline)
                         .fontWeight(.semibold)
-                    Text(PlaidStatusLabel.text(for: connection.status))
-                        .font(.caption2)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 1)
-                        .background(PlaidStatusColor.color(for: connection.status).opacity(0.2))
-                        .foregroundStyle(PlaidStatusColor.color(for: connection.status))
-                        .clipShape(Capsule())
+                    if isPaused {
+                        Text("Paused")
+                            .font(.caption2)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 1)
+                            .background(Color.orange.opacity(0.2))
+                            .foregroundStyle(.orange)
+                            .clipShape(Capsule())
+                            .accessibilityIdentifier("pausedConnection_\(connection.id)")
+                    } else {
+                        Text(PlaidStatusLabel.text(for: connection.status))
+                            .font(.caption2)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 1)
+                            .background(PlaidStatusColor.color(for: connection.status).opacity(0.2))
+                            .foregroundStyle(PlaidStatusColor.color(for: connection.status))
+                            .clipShape(Capsule())
+                    }
 
                     // A connection whose owner isn't on a paid plan is a
                     // healthy link that imports nothing, so the status chip
@@ -75,6 +91,20 @@ struct PlaidConnectionRow: View {
                 Text("\(subtitle) · \(lastSyncedText)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                if let inactivityCaption {
+                    Text(verbatim: inactivityCaption)
+                        .font(.caption)
+                        .foregroundStyle(isPaused ? Color.orange : Color.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("inactivityCaption_\(connection.id)")
+                }
+                if let onReconnect {
+                    Button("Reconnect", action: onReconnect)
+                        .buttonStyle(.borderless)
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.top, 4)
+                        .accessibilityIdentifier("reconnectConnection_\(connection.id)")
+                }
             }
 
             Spacer()

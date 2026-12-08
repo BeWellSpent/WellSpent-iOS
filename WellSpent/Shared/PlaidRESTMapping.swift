@@ -23,6 +23,23 @@ nonisolated enum PlaidRESTMapping {
         }
     }
 
+    /// Paused while its owner is away, or disconnected for inactivity (#141); not on the proto message, so carried beside it.
+    struct Inactivity: Equatable {
+        var paused = false
+        var inactiveSince: Date? = nil
+        var disconnectedForInactivity = false
+        var disconnectedAt: Date? = nil
+    }
+
+    static func inactivity(from c: Components.Schemas.PlaidConnection) -> Inactivity {
+        Inactivity(
+            paused: c.pausedForInactivity ?? false,
+            inactiveSince: c.inactiveSince,
+            disconnectedForInactivity: c.disconnectReason == .inactivity,
+            disconnectedAt: c.disconnectedAt
+        )
+    }
+
     static func syncWarning(from w: Components.Schemas.BudgetSyncWarning) -> Wellspent_V1_BudgetSyncWarning {
         .with {
             $0.budgetProfileID = w.budgetProfileId

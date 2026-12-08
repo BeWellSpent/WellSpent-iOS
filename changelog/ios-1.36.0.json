@@ -596,6 +596,11 @@
       "changeType": "fixed",
       "summaryEn": "Settings no longer shows a second list of bank connections with old, disconnected links; manage connections from your budget's Bank Connections.",
       "summaryEs": "Ajustes ya no muestra una segunda lista de conexiones bancarias con vínculos antiguos y desconectados; gestiona las conexiones desde Conexiones bancarias de tu presupuesto."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "Bank Connections shows when a member's link is paused because they haven't used the app in 30 days, and when a link was disconnected after 60 days, with a Reconnect button for its owner.",
+      "summaryEs": "Conexiones bancarias muestra cuándo la conexión de un miembro está en pausa porque no usa la app desde hace 30 días, y cuándo se desconectó tras 60 días, con un botón Reconectar para su titular."
     }
   ]
 }
