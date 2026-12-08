@@ -12627,6 +12627,22 @@
         }
       }
     },
+    "%@ spent this period" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ spent this period"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gastado este período"
+          }
+        }
+      }
+    },
     "%@ paid on cards for earlier months" : {
       "localizations" : {
         "en" : {

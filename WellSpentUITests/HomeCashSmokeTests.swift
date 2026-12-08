@@ -20,6 +20,9 @@ final class HomeCashSmokeTests: XCTestCase {
         XCTAssertFalse(checking.firstMatch.label.contains("this period"), "The checking line shows the balance only, not a change")
         let needsChecking = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'homePersonNeedsChecking_'"))
         XCTAssertEqual(needsChecking.count, 0, "With a checking balance there is nothing to ask for")
+        // A new budget has no old card debt, so the headline stands alone with no split under it.
+        let split = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'homePersonSpentOnly_' OR identifier BEGINSWITH 'homePersonPaidEarlier_'"))
+        XCTAssertEqual(split.count, 0, "Without old card debt paid there is nothing to split")
 
         deleteCurrentBudget(app)
     }
