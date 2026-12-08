@@ -10,7 +10,6 @@ struct SettingsView: View {
     /// Same storage key as `WellSpentApp`'s `@AppStorage("themeMode")` — a
     /// pure local preference, no network round trip through `SettingsViewModel`.
     @AppStorage("themeMode") private var themeMode: ThemePreference = .system
-    private let csharpAuthenticatedRESTClient: WellSpentREST.Client
     /// The authenticated REST client, for the Help section's changelog browser — gated by the
     /// Status+Changelog flag at the call site, not the User one, so it's kept separate below.
     private let restClient: WellSpentREST.Client
@@ -26,7 +25,6 @@ struct SettingsView: View {
             publicRESTClient: publicRESTClient,
             csharpAuthenticatedRESTClient: csharpAuthenticatedRESTClient
         ))
-        self.csharpAuthenticatedRESTClient = csharpAuthenticatedRESTClient
         self.restClient = restClient
         self.onUpdated = onUpdated
     }
@@ -35,9 +33,6 @@ struct SettingsView: View {
         Form {
             profileSection
             appearanceSection
-            if viewModel.isUnitedStates {
-                plaidSection
-            }
             subscriptionSection
             passwordSection
             signInPreferencesSection
@@ -184,13 +179,6 @@ struct SettingsView: View {
                 }
             }
             .accessibilityIdentifier("themePicker")
-        }
-    }
-
-    @ViewBuilder
-    private var plaidSection: some View {
-        Section("Connected Bank Accounts") {
-            PlaidConnectionsView(authenticatedRESTClient: csharpAuthenticatedRESTClient, plan: viewModel.plan)
         }
     }
 

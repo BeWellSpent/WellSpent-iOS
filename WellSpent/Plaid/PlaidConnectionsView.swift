@@ -6,8 +6,8 @@ import WellSpentREST
 /// The Plaid connection list, used by both screens that show one.
 ///
 /// With no `budgetProfileID` it is the caller's own connections across every
-/// budget, embedded in `SettingsView`'s "Connected Bank Accounts" section
-/// (US-only, matching web's `{isUS && <PlaidSection />}`). With one, it is
+/// budget (no screen shows that list any more: Settings dropped it in #139,
+/// since connections are managed per budget). With one, it is
 /// every member's connections on that budget, reached from the More sheet
 /// — a broken connection stops transactions for everyone on the budget, but
 /// only its owner could previously see it.
