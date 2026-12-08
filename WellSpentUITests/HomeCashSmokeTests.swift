@@ -17,6 +17,7 @@ final class HomeCashSmokeTests: XCTestCase {
         app.tabBars.buttons["Home"].tap()
         let checking = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'homePersonChecking_'"))
         XCTAssertTrue(checking.firstMatch.waitForExistence(timeout: 15), "Home should show the checking balance under Your cash")
+        XCTAssertFalse(checking.firstMatch.label.contains("this period"), "The checking line shows the balance only, not a change")
         let needsChecking = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'homePersonNeedsChecking_'"))
         XCTAssertEqual(needsChecking.count, 0, "With a checking balance there is nothing to ask for")
 

@@ -12563,18 +12563,18 @@
         }
       }
     },
-    "%@ in checking, %@ this period" : {
+    "%@ in checking" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ in checking, %2$@ this period"
+            "value" : "%@ in checking"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ en cuenta corriente, %2$@ este período"
+            "value" : "%@ en cuenta corriente"
           }
         }
       }

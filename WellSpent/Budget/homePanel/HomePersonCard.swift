@@ -100,7 +100,7 @@ struct HomePersonCard: View {
         .accessibilityIdentifier("homePersonCard_\(person.userName)")
     }
 
-    /// Your cash: checking and its change, savings, then what card payments cleared of earlier debt. Every figure is the server's.
+    /// Your cash: checking, savings, then what card payments cleared of earlier debt. Every figure is the server's.
     @ViewBuilder
     private var cashLines: some View {
         Divider()
@@ -108,12 +108,7 @@ struct HomePersonCard: View {
             .font(.caption)
             .foregroundStyle(.secondary)
         if let checking = summary.checkingBalance.map(TransactionAmountFormatting.tuple(from:)) {
-            let change = summary.checkingChange.map(TransactionAmountFormatting.tuple(from:)) ?? (units: 0, nanos: 0)
-            line(
-                Text("\(format(checking)) in checking, \(signed(change)) this period"),
-                systemImage: "building.columns",
-                status: Calc.directionStatus(change)
-            )
+            line(Text("\(format(checking)) in checking"), systemImage: "building.columns", status: .neutral)
             .accessibilityIdentifier("homePersonChecking_\(person.userName)")
         } else {
             line(Text("Add the checking account your pay goes into to see your real cash"), systemImage: "building.columns", status: .short)
@@ -178,11 +173,6 @@ struct HomePersonCard: View {
     private func isZero(_ amount: Amount) -> Bool { amount == (units: 0, nanos: 0) }
 
     private func isNegative(_ amount: Amount) -> Bool { amount.units < 0 || amount.nanos < 0 }
-
-    /// "+$500" or "−$800": the direction is the point of this line, so it is always spelled out (nothing for zero).
-    private func signed(_ amount: Amount) -> String {
-        isZero(amount) ? format(amount) : (isNegative(amount) ? "\u{2212}" : "+") + format(amount)
-    }
 
     private func format(_ amount: Amount) -> String {
         let magnitude = (units: abs(amount.units), nanos: abs(amount.nanos))
