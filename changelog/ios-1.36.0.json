@@ -591,6 +591,11 @@
       "changeType": "added",
       "summaryEn": "Setting up a budget now asks for the checking account your pay goes into and its balance; checking and savings accounts take a balance like cards do.",
       "summaryEs": "Al crear un presupuesto ahora se pide la cuenta corriente donde recibes tu sueldo y su saldo; las cuentas corrientes y de ahorro llevan un saldo como las tarjetas."
+    },
+    {
+      "changeType": "fixed",
+      "summaryEn": "Settings no longer shows a second list of bank connections with old, disconnected links; manage connections from your budget's Bank Connections.",
+      "summaryEs": "Ajustes ya no muestra una segunda lista de conexiones bancarias con vínculos antiguos y desconectados; gestiona las conexiones desde Conexiones bancarias de tu presupuesto."
     }
   ]
 }
