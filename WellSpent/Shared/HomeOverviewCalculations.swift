@@ -60,12 +60,6 @@ nonisolated enum HomeOverviewCalculations {
 
     /// Saved against planned savings: met once the plan is reached, short
     /// while it isn't, neutral when nothing was planned.
-    /// A signed change, such as checking this period: green when up, red when down, neutral at zero.
-    static func directionStatus(_ amount: Amount) -> LineStatus {
-        let value = decimal(amount)
-        return value > 0 ? .met : (value < 0 ? .over : .neutral)
-    }
-
     static func savedStatus(saved: Amount, planned: Amount) -> LineStatus {
         guard decimal(planned) > 0 else { return .neutral }
         return decimal(saved) >= decimal(planned) ? .met : .short

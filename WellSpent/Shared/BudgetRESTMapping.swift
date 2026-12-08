@@ -500,6 +500,8 @@ nonisolated enum BudgetRESTMapping {
         var cardsOwed: Wellspent_V1_Money? = nil
         var paidToEarlierMonths: Wellspent_V1_Money? = nil
         var paidBeforeTracking: Wellspent_V1_Money? = nil
+        /// `spentActual` plus the old card debt paid this period, each amount once. Nil without real cash or from older servers.
+        var spentWithCardDebt: Wellspent_V1_Money? = nil
     }
 
     /// The Plan tab's extra figures: planned amounts belonging to no one, the
@@ -539,7 +541,8 @@ nonisolated enum BudgetRESTMapping {
                 leftAfterBills: $0.leftAfterBills.map(money(from:)),
                 checkingBalance: $0.checkingBalance.map(money(from:)), checkingChange: $0.checkingChange.map(money(from:)),
                 savingsBalance: $0.savingsBalance.map(money(from:)), cardsOwed: $0.cardsOwed.map(money(from:)),
-                paidToEarlierMonths: $0.paidToEarlierMonths.map(money(from:)), paidBeforeTracking: $0.paidBeforeTracking.map(money(from:))
+                paidToEarlierMonths: $0.paidToEarlierMonths.map(money(from:)), paidBeforeTracking: $0.paidBeforeTracking.map(money(from:)),
+                spentWithCardDebt: $0.spentWithCardDebt.map(money(from:))
             )
         }
     }

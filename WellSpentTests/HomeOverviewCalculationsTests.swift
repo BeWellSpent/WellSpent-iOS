@@ -31,15 +31,6 @@ struct HomeOverviewCalculationsTests {
         #expect(Calc.savedStatus(saved: (50, 0), planned: (0, 0)) == .neutral)
     }
 
-    @Test("A signed change: green when up, red when down, neutral at zero")
-    func directionStatus() {
-        #expect(Calc.directionStatus((500, 0)) == .met)
-        #expect(Calc.directionStatus((0, 1)) == .met)
-        #expect(Calc.directionStatus((-800, 0)) == .over)
-        #expect(Calc.directionStatus((0, -1)) == .over)
-        #expect(Calc.directionStatus((0, 0)) == .neutral)
-    }
-
     @Test("Income: met once all planned income arrived, otherwise neutral, never a warning")
     func incomeStatus() {
         #expect(Calc.incomeStatus(received: (3400, 0), planned: (3400, 0)) == .met)

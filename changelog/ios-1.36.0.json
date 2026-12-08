@@ -588,6 +588,11 @@
       "summaryEs": "Disponible tras facturas ahora es tu efectivo real: lo que tendrá tu cuenta corriente una vez pagadas las facturas del período y los saldos de tus tarjetas. Inicio y Reportes muestran tus saldos de cuenta corriente y ahorros, y cuánto fue a deudas de tarjeta de meses anteriores."
     },
     {
+      "changeType": "changed",
+      "summaryEn": "Home's \"Spent this period\" now includes card debt from earlier months that you paid off, so it matches the money that actually left your account. The two parts are listed under it, and paying old debt can push you over plan.",
+      "summaryEs": "El \"Gastado este período\" de Inicio ahora incluye la deuda de tarjeta de meses anteriores que pagaste, para que coincida con el dinero que realmente salió de tu cuenta. Las dos partes aparecen debajo y pagar deuda vieja puede pasarte del plan."
+    },
+    {
       "changeType": "added",
       "summaryEn": "Setting up a budget now asks for the checking account your pay goes into and its balance; checking and savings accounts take a balance like cards do.",
       "summaryEs": "Al crear un presupuesto ahora se pide la cuenta corriente donde recibes tu sueldo y su saldo; las cuentas corrientes y de ahorro llevan un saldo como las tarjetas."
