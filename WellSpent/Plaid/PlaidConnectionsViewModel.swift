@@ -37,6 +37,8 @@ final class PlaidConnectionsViewModel {
 
     private(set) var isLoading = false
     private(set) var connections: [Wellspent_V1_PlaidConnection] = []
+    /// Inactivity state per connection id (#141); empty from older servers.
+    private(set) var inactivity: [String: PlaidRESTMapping.Inactivity] = [:]
     /// Connections on shared budgets that the sync job skips. Not a subset of
     /// `connections` — those are the caller's own; these belong to co-members
     /// and are never otherwise visible here.
@@ -100,6 +102,29 @@ final class PlaidConnectionsViewModel {
             : connection.ownerName
     }
 
+    /// Why a link is paused or was disconnected for inactivity; nil for any other link.
+    func inactivityCaption(for connection: Wellspent_V1_PlaidConnection) -> String? {
+        guard let state = inactivity[connection.id] else { return nil }
+        if state.disconnectedForInactivity, let at = state.disconnectedAt {
+            return PlaidInactivityText.disconnected(at: at)
+        }
+        if state.paused, let since = state.inactiveSince {
+            return PlaidInactivityText.paused(owner: subtitle(for: connection), since: since)
+        }
+        return nil
+    }
+
+    func isPausedForInactivity(_ connection: Wellspent_V1_PlaidConnection) -> Bool { inactivity[connection.id]?.paused ?? false }
+
+    func isDisconnectedForInactivity(_ connection: Wellspent_V1_PlaidConnection) -> Bool {
+        inactivity[connection.id]?.disconnectedForInactivity ?? false
+    }
+
+    func setStateForTesting(connections: [Wellspent_V1_PlaidConnection], inactivity: [String: PlaidRESTMapping.Inactivity]) {
+        self.connections = connections
+        self.inactivity = inactivity
+    }
+
     /// Not private, so `budgetName(for:)` is testable without a live
     /// `ListBudgetProfiles` call.
     func setStateForTesting(budgets: [Wellspent_V1_BudgetProfile]) {
@@ -130,6 +155,7 @@ final class PlaidConnectionsViewModel {
         if let fetched = await connectionsResult {
             connections = fetched.connections
             syncWarnings = fetched.warnings
+            inactivity = fetched.inactivity
         }
 
         if let fetched = await fetchedBudgets {
@@ -151,14 +177,15 @@ final class PlaidConnectionsViewModel {
         }
     }
 
-    private func fetchConnections() async -> (connections: [Wellspent_V1_PlaidConnection], warnings: [Wellspent_V1_BudgetSyncWarning])? {
+    private func fetchConnections() async -> (connections: [Wellspent_V1_PlaidConnection], warnings: [Wellspent_V1_BudgetSyncWarning], inactivity: [String: PlaidRESTMapping.Inactivity])? {
         do {
             let output = try await restClient.getPlaidConnections(.init(query: .init(budgetProfileId: budgetProfileID)))
             guard case .ok(let ok) = output, let body = try? ok.body.json else {
                 errorMessage = "Couldn't load connected bank accounts."
                 return nil
             }
-            return (body.connections.map(PlaidRESTMapping.connection(from:)), body.warnings.map(PlaidRESTMapping.syncWarning(from:)))
+            return (body.connections.map(PlaidRESTMapping.connection(from:)), body.warnings.map(PlaidRESTMapping.syncWarning(from:)),
+                    Dictionary(body.connections.map { ($0.id, PlaidRESTMapping.inactivity(from: $0)) }, uniquingKeysWith: { first, _ in first }))
         } catch {
             // A cancelled request isn't a real failure — SwiftUI can cancel
             // this view's `.task` mid-flight (e.g. during a navigation

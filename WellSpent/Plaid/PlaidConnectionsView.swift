@@ -187,7 +187,12 @@ struct PlaidConnectionsView: View {
                         },
                         onSync: {
                             Task { await viewModel.sync(connection) }
-                        }
+                        },
+                        inactivityCaption: viewModel.inactivityCaption(for: connection),
+                        isPaused: viewModel.isPausedForInactivity(connection),
+                        onReconnect: viewModel.isDisconnectedForInactivity(connection) && connection.isOwner && !viewModel.isFree
+                            ? { Task { await viewModel.startConnect(budgetProfileID: connection.budgetProfileID) } }
+                            : nil
                     )
                     if connection.id != viewModel.connections.last?.id {
                         Divider()
