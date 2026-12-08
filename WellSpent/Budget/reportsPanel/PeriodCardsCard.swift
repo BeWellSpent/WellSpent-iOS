@@ -7,6 +7,7 @@ struct PeriodCardsCard: View {
     struct Entry: Identifiable {
         var id: String { card.paymentMethodID }
         let name: String
+        var colorHex: String = ""
         let card: ReportsRESTMapping.CardOwed
         /// When the bank last reported this card's balance; nil for a manual card or before the first report.
         let bankAsOf: Date?
@@ -35,7 +36,10 @@ struct PeriodCardsCard: View {
             ForEach(entries) { entry in
                 Divider()
                 HStack {
-                    Text(verbatim: entry.name).font(.footnote).foregroundStyle(.secondary)
+                    HStack(spacing: 8) {
+                        ColorDotView(hex: entry.colorHex, diameter: 9)
+                        Text(verbatim: entry.name).font(.footnote).foregroundStyle(.secondary)
+                    }
                     Spacer()
                     trailing(entry)
                 }

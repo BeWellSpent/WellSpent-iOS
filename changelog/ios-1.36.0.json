@@ -581,6 +581,11 @@
       "changeType": "added",
       "summaryEn": "Reports' Period tab now shows how much earlier card debt that period's payments cleared and the cash left after those payments, under Left after bills.",
       "summaryEs": "La pestaña Período de Reportes ahora muestra cuánta deuda anterior en tarjetas saldaron los pagos de ese período y el efectivo restante tras esos pagos, bajo Disponible tras facturas."
+    },
+    {
+      "changeType": "fixed",
+      "summaryEn": "Cards on Reports' Period tab show their colour dot again.",
+      "summaryEs": "Las tarjetas en la pestaña Período de Reportes vuelven a mostrar su punto de color."
     }
   ]
 }
