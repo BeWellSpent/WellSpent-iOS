@@ -42,12 +42,22 @@ struct PaymentMethodsSetupStepView: View {
             if let errorMessage = viewModel.errorMessage {
                 InlineErrorBanner(message: errorMessage)
             }
+            if !hasChecking {
+                Label("Add the checking account your pay goes into, with today's balance, so Home can show your real cash.", systemImage: "building.columns")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("setupNeedsChecking")
+            }
         } action: {
             Button("Continue") { onFinish() }
                 .buttonStyle(PrimaryActionButtonStyle())
+                .disabled(!hasChecking)
                 .accessibilityIdentifier("setupSkipButton")
         }
     }
+
+    /// Setup needs the checking account pay lands in; every figure about real cash starts from its balance.
+    private var hasChecking: Bool { addedMethods.contains { $0.type == .debit } }
 
     private var addForm: some View {
         HomeCard {
@@ -69,7 +79,7 @@ struct PaymentMethodsSetupStepView: View {
                 }
 
                 if viewModel.asksForOpeningBalance {
-                    LabeledFieldBox(label: Text("Amount owed today")) {
+                    LabeledFieldBox(label: viewModel.type == .credit ? Text("Amount owed today") : Text("Balance today")) {
                         TextField("0", text: $viewModel.openingBalanceText)
                             .keyboardType(.decimalPad)
                             .accessibilityIdentifier("setupOpeningBalanceField")

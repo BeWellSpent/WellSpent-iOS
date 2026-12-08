@@ -263,7 +263,8 @@ nonisolated enum BudgetRESTMapping {
             $0.budgetPersonID = m.budgetPersonId
             $0.color = m.color
             $0.alias = m.alias
-            if let owed = m.balanceOwed { $0.balanceOwed = money(from: owed) }
+            // One balance per account: owed on a card, the money in a checking or savings account.
+            if let owed = m.balanceOwed ?? m.cashBalance { $0.balanceOwed = money(from: owed) }
             if let asOf = m.balanceAsOf { $0.balanceAsOf = .init(date: asOf) }
             $0.balanceSource = m.balanceSource?.rawValue ?? ""
             $0.bankLinked = m.bankLinked ?? false
@@ -491,9 +492,14 @@ nonisolated enum BudgetRESTMapping {
         var unplanned: Wellspent_V1_Money? = nil
         var fixedToPay: Wellspent_V1_Money? = nil
         var leftAfterBills: Wellspent_V1_Money? = nil
-        /// The sum of this person's left after bills over every earlier period (signed). Nil from an older server,
-        /// or on the person's first active period, so the line simply doesn't show.
-        var broughtIn: Wellspent_V1_Money? = nil
+        /// Real cash from the bank's balances: checking and its change this period, savings, what is owed on
+        /// cards, and what card payments cleared of earlier months' and pre-budget debt. Nil when unknown or from older servers.
+        var checkingBalance: Wellspent_V1_Money? = nil
+        var checkingChange: Wellspent_V1_Money? = nil
+        var savingsBalance: Wellspent_V1_Money? = nil
+        var cardsOwed: Wellspent_V1_Money? = nil
+        var paidToEarlierMonths: Wellspent_V1_Money? = nil
+        var paidBeforeTracking: Wellspent_V1_Money? = nil
     }
 
     /// The Plan tab's extra figures: planned amounts belonging to no one, the
@@ -531,7 +537,9 @@ nonisolated enum BudgetRESTMapping {
                 plannedSpent: $0.plannedSpent.map(money(from:)), overPlan: $0.overPlan.map(money(from:)),
                 unplanned: $0.unplanned.map(money(from:)), fixedToPay: $0.fixedToPay.map(money(from:)),
                 leftAfterBills: $0.leftAfterBills.map(money(from:)),
-                broughtIn: $0.broughtIn.map(money(from:))
+                checkingBalance: $0.checkingBalance.map(money(from:)), checkingChange: $0.checkingChange.map(money(from:)),
+                savingsBalance: $0.savingsBalance.map(money(from:)), cardsOwed: $0.cardsOwed.map(money(from:)),
+                paidToEarlierMonths: $0.paidToEarlierMonths.map(money(from:)), paidBeforeTracking: $0.paidBeforeTracking.map(money(from:))
             )
         }
     }

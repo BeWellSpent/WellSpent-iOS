@@ -11,7 +11,7 @@ final class AddPaymentMethodViewModel {
     var type: Wellspent_V1_PaymentType = .cash
     var personID: Int64 = 0
     var color = ""
-    /// What is owed on a credit card today; required for one (a bank-linked card gets the bank's figure instead).
+    /// Today's balance: owed on a credit card, the money in a checking or savings account. Required for those (a bank-linked one gets the bank's figure instead).
     var openingBalanceText = ""
 
     private(set) var isSubmitting = false
@@ -19,7 +19,7 @@ final class AddPaymentMethodViewModel {
 
     private let restClient: WellSpentREST.Client
 
-    var asksForOpeningBalance: Bool { type == .credit }
+    var asksForOpeningBalance: Bool { PaymentTypeLabel.holdsBalance(type) }
 
     var canSubmit: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty && personID != 0 && !isSubmitting

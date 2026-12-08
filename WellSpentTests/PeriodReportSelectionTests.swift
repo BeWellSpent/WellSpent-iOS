@@ -27,14 +27,6 @@ struct PeriodReportSelectionTests {
         #expect(PeriodReportSelection.step(2, by: 1, count: 3) == nil)
     }
 
-    @Test("what a period starts from is the previous period's running total; the first has nothing")
-    func broughtIn() {
-        var first = period("a"); first.leftRunningTotal = money(-500)
-        let second = period("b")
-        #expect(PeriodReportSelection.broughtIn(in: [first, second], at: 0) == nil)
-        #expect(PeriodReportSelection.broughtIn(in: [first, second], at: 1)?.units == -500)
-    }
-
     @Test("days left counts the last day, and is nil once the period has ended")
     func daysLeft() {
         var calendar = Calendar(identifier: .gregorian)

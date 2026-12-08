@@ -3,6 +3,9 @@ import WellSpentAPI
 
 /// Display text for a `PaymentType`.
 nonisolated enum PaymentTypeLabel {
+    /// Cards, checking (debit) and savings (bank transfer) carry a balance; cash, wallets and the rest do not.
+    static func holdsBalance(_ type: Wellspent_V1_PaymentType) -> Bool { [.credit, .debit, .bankTransfer].contains(type) }
+
     static func text(for type: Wellspent_V1_PaymentType) -> String {
         let locale = AppLanguageStore.currentLocale
         switch type {

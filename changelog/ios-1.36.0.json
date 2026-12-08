@@ -578,14 +578,19 @@
       "summaryEs": "Inicio muestra lo que cada persona trae de períodos anteriores: el sobrante, o el faltante que sigue arrastrándose de meses con exceso de gasto."
     },
     {
-      "changeType": "added",
-      "summaryEn": "Reports' Period tab now shows how much earlier card debt that period's payments cleared and the cash left after those payments, under Left after bills.",
-      "summaryEs": "La pestaña Período de Reportes ahora muestra cuánta deuda anterior en tarjetas saldaron los pagos de ese período y el efectivo restante tras esos pagos, bajo Disponible tras facturas."
-    },
-    {
       "changeType": "fixed",
       "summaryEn": "Cards on Reports' Period tab show their colour dot again.",
       "summaryEs": "Las tarjetas en la pestaña Período de Reportes vuelven a mostrar su punto de color."
+    },
+    {
+      "changeType": "changed",
+      "summaryEn": "Left after bills is now your real cash: what your checking account will hold once this period's bills and card balances are paid. Home and Reports show your checking and savings balances, and how much went to card debt from earlier months.",
+      "summaryEs": "Disponible tras facturas ahora es tu efectivo real: lo que tendrá tu cuenta corriente una vez pagadas las facturas del período y los saldos de tus tarjetas. Inicio y Reportes muestran tus saldos de cuenta corriente y ahorros, y cuánto fue a deudas de tarjeta de meses anteriores."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "Setting up a budget now asks for the checking account your pay goes into and its balance; checking and savings accounts take a balance like cards do.",
+      "summaryEs": "Al crear un presupuesto ahora se pide la cuenta corriente donde recibes tu sueldo y su saldo; las cuentas corrientes y de ahorro llevan un saldo como las tarjetas."
     }
   ]
 }

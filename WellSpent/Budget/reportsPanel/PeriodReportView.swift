@@ -90,10 +90,7 @@ struct PeriodReportView: View {
             if let left = period.leftAfterBills {
                 PeriodLeftCard(
                     leftAfterBills: left,
-                    paidToEarlierDebt: period.paidToEarlierDebt,
-                    cashAfterCardPayments: period.cashAfterCardPayments,
-                    broughtIn: PeriodReportSelection.broughtIn(in: report.periods, at: index),
-                    available: period.leftRunningTotal,
+                    period: period,
                     currencyCode: viewModel.currencyCode,
                     localeIdentifier: viewModel.localeIdentifier
                 )
@@ -140,7 +137,7 @@ struct PeriodPickerSheet: View {
                         row(period)
                     }
                 } footer: {
-                    Text("Available is where each period ended up, counting every period in this list before it.")
+                    Text("Left after bills is the real cash each period ended with, once its bills and card balances were paid.")
                 }
             }
             .sheetChrome(Text("Choose a period")) { dismiss() }
@@ -167,13 +164,13 @@ struct PeriodPickerSheet: View {
                     if period.locked { Text("Pro").font(.caption).foregroundStyle(.secondary) }
                 }
                 Spacer()
-                if let available = period.leftRunningTotal {
+                if let left = period.leftAfterBills {
                     VStack(alignment: .trailing, spacing: 1) {
-                        Text(verbatim: signed(available))
+                        Text(verbatim: signed(left))
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(available.units < 0 || available.nanos < 0 ? Color.red : Color.green)
+                            .foregroundStyle(left.units < 0 || left.nanos < 0 ? Color.red : Color.green)
                             .monospacedDigit()
-                        Text("available").font(.caption2).foregroundStyle(.secondary)
+                        Text("left after bills").font(.caption2).foregroundStyle(.secondary)
                     }
                 }
             }
