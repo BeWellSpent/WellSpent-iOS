@@ -54,6 +54,9 @@ struct PaymentsListView: View {
     @State private var activeSheet: ActiveSheet?
 
     @State private var toastState = ToastState()
+    /// The user's two swipe actions per side (Preferences, Swipe actions); the hold menu always lists every action.
+    @AppStorage(SwipeActionSettings.storageKey) private var swipeJSON = ""
+    private var swipeSettings: SwipeActionSettings { SwipeActionSettings(json: swipeJSON) }
     /// Optimistically hidden while a swipe-delete's undo window is open — see
     /// `TransactionsListView.pendingDeleteIDs`.
     @State private var pendingDeleteIDs: Set<String> = []
@@ -200,80 +203,117 @@ struct PaymentsListView: View {
     private func groupRows(_ group: PaymentPairing.Group, viewModel: TransactionsViewModel) -> some View {
         if group.isPair {
             pairRow(group, viewModel: viewModel)
-                .swipeActions(edge: .trailing) {
-                    if canEdit {
-                        Button {
-                            requestToggleExcluded(group, viewModel: viewModel)
-                        } label: {
-                            Label(group.isExcluded ? "Include" : "Exclude", systemImage: group.isExcluded ? "eye" : "eye.slash")
-                        }
-                        .tint(.gray)
-                        .accessibilityIdentifier("excludePayment_\(group.id)")
-                    }
-                    if canEdit && !group.transactions.contains(where: \.isPlaidImported) {
-                        Button(role: .destructive) {
-                            requestDelete(group, viewModel: viewModel)
-                        } label: {
-                            Label("Delete", systemImage: "trash")
-                        }
-                        .accessibilityIdentifier("deletePayment_\(group.id)")
-                    }
-                }
+                .swipeActions(edge: .trailing) { pairSwipe(group, viewModel: viewModel) }
+                .contextMenu { pairMenu(group, viewModel: viewModel) }
             if expandedPairIDs.contains(group.id) {
                 ForEach(group.transactions, id: \.id) { leg in
                     legRow(leg, viewModel: viewModel)
-                        .swipeActions(edge: .leading) { leadingActions(for: leg) }
-                        .swipeActions(edge: .trailing) { trailingActions(for: leg, viewModel: viewModel) }
+                        .swipeActions(edge: .leading) { paymentSwipe(leg, side: .leading, viewModel: viewModel) }
+                        .swipeActions(edge: .trailing) { paymentSwipe(leg, side: .trailing, viewModel: viewModel) }
+                        .contextMenu { paymentMenu(leg, viewModel: viewModel) }
                 }
             }
         } else if let transaction = group.transactions.first {
             row(transaction, viewModel: viewModel)
-                .swipeActions(edge: .leading) { leadingActions(for: transaction) }
-                .swipeActions(edge: .trailing) { trailingActions(for: transaction, viewModel: viewModel) }
+                .swipeActions(edge: .leading) { paymentSwipe(transaction, side: .leading, viewModel: viewModel) }
+                .swipeActions(edge: .trailing) { paymentSwipe(transaction, side: .trailing, viewModel: viewModel) }
+                .contextMenu { paymentMenu(transaction, viewModel: viewModel) }
+        }
+    }
+
+    /// What a payment row can do right now, in hold-menu order (Delete last); swipes show the user's picks from it.
+    private func paymentActions(for transaction: Wellspent_V1_Transaction) -> [RowAction] {
+        guard canEdit else { return [] }
+        return RowKind.payment.actions.filter { action in
+            switch action {
+            case .moveToPeriod: return periods.count > 1
+            case .delete: return !transaction.isPlaidImported
+            default: return true
+            }
         }
     }
 
     @ViewBuilder
-    private func leadingActions(for transaction: Wellspent_V1_Transaction) -> some View {
-        if canEdit {
-            Button {
-                activeSheet = .editTransaction(transaction)
-            } label: {
-                Label("Edit", systemImage: "pencil")
-            }
-            .tint(.blue)
-            .accessibilityIdentifier("editTransaction_\(transaction.name)")
-
-            if periods.count > 1 {
-                Button {
-                    activeSheet = .moveToPeriod(transaction)
-                } label: {
-                    Label("Move to Period", systemImage: "calendar.badge.clock")
-                }
+    private func paymentButton(_ action: RowAction, for transaction: Wellspent_V1_Transaction, viewModel: TransactionsViewModel) -> some View {
+        switch action {
+        case .edit:
+            Button { activeSheet = .editTransaction(transaction) } label: { Label(action.title, systemImage: action.systemImage) }
+                .tint(.blue)
+                .accessibilityIdentifier("editTransaction_\(transaction.name)")
+        case .moveToPeriod:
+            Button { activeSheet = .moveToPeriod(transaction) } label: { Label(action.title, systemImage: action.systemImage) }
                 .tint(.teal)
                 .accessibilityIdentifier("moveToPeriod_\(transaction.name)")
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func trailingActions(for transaction: Wellspent_V1_Transaction, viewModel: TransactionsViewModel) -> some View {
-        if canEdit {
-            Button {
-                requestToggleExcluded(transaction, viewModel: viewModel)
-            } label: {
-                Label(transaction.isExcluded ? "Include" : "Exclude", systemImage: transaction.isExcluded ? "eye" : "eye.slash")
+        case .exclude:
+            Button { requestToggleExcluded(transaction, viewModel: viewModel) } label: {
+                Label(excludeTitle(isExcluded: transaction.isExcluded), systemImage: transaction.isExcluded ? "eye" : "eye.slash")
             }
             .tint(.gray)
             .accessibilityIdentifier("excludeTransaction_\(transaction.name)")
+        case .delete:
+            Button(role: .destructive) { requestDelete(transaction, viewModel: viewModel) } label: { Label(action.title, systemImage: action.systemImage) }
+                .accessibilityIdentifier("deleteTransaction_\(transaction.name)")
+        case .markPaid, .split, .makeFixed, .pair, .matchTransactions:
+            EmptyView()
         }
-        if canEdit && !transaction.isPlaidImported {
-            Button(role: .destructive) {
-                requestDelete(transaction, viewModel: viewModel)
-            } label: {
-                Label("Delete", systemImage: "trash")
+    }
+
+    private func excludeTitle(isExcluded: Bool) -> String {
+        isExcluded
+            ? String(localized: "Include", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
+            : RowAction.exclude.title
+    }
+
+    @ViewBuilder
+    private func paymentSwipe(_ transaction: Wellspent_V1_Transaction, side: SwipeSide, viewModel: TransactionsViewModel) -> some View {
+        let applicable = paymentActions(for: transaction)
+        ForEach(swipeSettings.actions(for: .payment, side).filter(applicable.contains)) { action in
+            paymentButton(action, for: transaction, viewModel: viewModel)
+        }
+    }
+
+    @ViewBuilder
+    private func paymentMenu(_ transaction: Wellspent_V1_Transaction, viewModel: TransactionsViewModel) -> some View {
+        ForEach(paymentActions(for: transaction)) { action in
+            paymentButton(action, for: transaction, viewModel: viewModel)
+        }
+    }
+
+    /// A pair's summary row only offers what applies to both legs together: Exclude and Delete.
+    private func pairActions(_ group: PaymentPairing.Group) -> [RowAction] {
+        guard canEdit else { return [] }
+        return [.exclude] + (group.transactions.contains(where: \.isPlaidImported) ? [] : [.delete])
+    }
+
+    @ViewBuilder
+    private func pairButton(_ action: RowAction, _ group: PaymentPairing.Group, viewModel: TransactionsViewModel) -> some View {
+        switch action {
+        case .exclude:
+            Button { requestToggleExcluded(group, viewModel: viewModel) } label: {
+                Label(excludeTitle(isExcluded: group.isExcluded), systemImage: group.isExcluded ? "eye" : "eye.slash")
             }
-            .accessibilityIdentifier("deleteTransaction_\(transaction.name)")
+            .tint(.gray)
+            .accessibilityIdentifier("excludePayment_\(group.id)")
+        case .delete:
+            Button(role: .destructive) { requestDelete(group, viewModel: viewModel) } label: { Label(action.title, systemImage: action.systemImage) }
+                .accessibilityIdentifier("deletePayment_\(group.id)")
+        default:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private func pairSwipe(_ group: PaymentPairing.Group, viewModel: TransactionsViewModel) -> some View {
+        let applicable = pairActions(group)
+        ForEach(swipeSettings.actions(for: .payment, .trailing).filter(applicable.contains)) { action in
+            pairButton(action, group, viewModel: viewModel)
+        }
+    }
+
+    @ViewBuilder
+    private func pairMenu(_ group: PaymentPairing.Group, viewModel: TransactionsViewModel) -> some View {
+        ForEach(pairActions(group)) { action in
+            pairButton(action, group, viewModel: viewModel)
         }
     }
 

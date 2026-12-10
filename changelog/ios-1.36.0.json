@@ -589,6 +589,11 @@
     },
     {
       "changeType": "changed",
+      "summaryEn": "Transaction rows now swipe with two actions per side, which you choose in Preferences > Swipe actions (Edit and Split on the right, Exclude and Delete on the left by default). Hold a transaction to see every action it has.",
+      "summaryEs": "Las transacciones ahora se deslizan con dos acciones por lado, que eliges en Preferencias > Acciones al deslizar (por defecto Editar y Dividir a la derecha, Excluir y Eliminar a la izquierda). Mantén pulsada una transacción para ver todas sus acciones."
+    },
+    {
+      "changeType": "changed",
       "summaryEn": "Home's \"Spent this period\" now includes card debt from earlier months that you paid off, so it matches the money that actually left your account. The two parts are listed under it, and paying old debt can push you over plan.",
       "summaryEs": "El \"Gastado este período\" de Inicio ahora incluye la deuda de tarjeta de meses anteriores que pagaste, para que coincida con el dinero que realmente salió de tu cuenta. Las dos partes aparecen debajo y pagar deuda vieja puede pasarte del plan."
     },

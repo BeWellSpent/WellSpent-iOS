@@ -13,6 +13,17 @@ struct PreferencesView: View {
 
     var body: some View {
         List {
+            Section {
+                NavigationLink {
+                    SwipeActionsSettingsView()
+                } label: {
+                    Text("Swipe actions")
+                }
+                .accessibilityIdentifier("swipeActionsLink")
+            } footer: {
+                Text("Choose the quick actions shown when you swipe a transaction. Saved on this device only.")
+            }
+
             if let viewModel {
                 if viewModel.isLoading {
                     ProgressView()
