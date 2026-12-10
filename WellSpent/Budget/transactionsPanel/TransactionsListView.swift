@@ -90,6 +90,9 @@ struct TransactionsListView: View {
     // MARK: Swipe-action toasts (issue #92)
 
     @State private var toastState = ToastState()
+    /// The user's two swipe actions per side (Preferences, Swipe actions); the hold menu always lists every action.
+    @AppStorage(SwipeActionSettings.storageKey) private var swipeJSON = ""
+    private var swipeSettings: SwipeActionSettings { SwipeActionSettings(json: swipeJSON) }
     /// Optimistically hidden while a swipe-delete's undo window is open —
     /// the actual delete call only fires once `toastState`'s toast expires
     /// without being undone.
@@ -505,64 +508,93 @@ struct TransactionsListView: View {
 
     // MARK: Variable row
 
-    @ViewBuilder
-    private func leadingSwipeActions(
-        for transaction: Wellspent_V1_Transaction,
-        matchedFixed: Wellspent_V1_Transaction? = nil,
-        viewModel: TransactionsViewModel? = nil
-    ) -> some View {
-        if canEdit {
-            Button {
-                activeSheet = .editTransaction(transaction)
-            } label: {
-                Label("Edit", systemImage: "pencil")
+    /// What a Variable row can do right now, in hold-menu order (Delete last); swipes show the user's picks from it.
+    private func spendingActions(for transaction: Wellspent_V1_Transaction) -> [RowAction] {
+        guard canEdit else { return [] }
+        let isInstallment = !transaction.installmentFixedExpenseID.isEmpty
+        return RowKind.spending.actions.filter { action in
+            switch action {
+            case .split: return isInstallment || InstallmentPlan.canSplit(transaction)
+            case .makeFixed: return CreateFixedFromTransaction.canCreate(transaction)
+            case .moveToPeriod: return periods.count > 1
+            // Re-including a converted purchase would count it alongside the plan built from it.
+            case .exclude: return !isInstallment
+            case .delete: return !transaction.isPlaidImported
+            default: return true
             }
-            .tint(.blue)
-            .accessibilityIdentifier("editTransaction_\(transaction.name)")
+        }
+    }
 
+    @ViewBuilder
+    private func spendingButton(_ action: RowAction, for transaction: Wellspent_V1_Transaction, viewModel: TransactionsViewModel) -> some View {
+        switch action {
+        case .edit:
+            Button { activeSheet = .editTransaction(transaction) } label: { Label(action.title, systemImage: action.systemImage) }
+                .tint(.blue)
+                .accessibilityIdentifier("editTransaction_\(transaction.name)")
+        case .split:
             if !transaction.installmentFixedExpenseID.isEmpty {
-                Button {
-                    unsplitTarget = transaction
-                } label: {
-                    Label("Undo", systemImage: "arrow.uturn.backward")
+                Button { unsplitTarget = transaction } label: {
+                    Label(String(localized: "Undo", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale), systemImage: "arrow.uturn.backward")
                 }
                 .tint(.orange)
                 .accessibilityIdentifier("unsplitInstallments_\(transaction.name)")
-            } else if InstallmentPlan.canSplit(transaction) {
-                Button {
-                    activeSheet = .installmentPlan(transaction)
-                } label: {
-                    Label("Split", systemImage: "arrow.triangle.branch")
-                }
-                .tint(.purple)
-                .accessibilityIdentifier("splitIntoInstallments_\(transaction.name)")
+            } else {
+                Button { activeSheet = .installmentPlan(transaction) } label: { Label(action.title, systemImage: action.systemImage) }
+                    .tint(.purple)
+                    .accessibilityIdentifier("splitIntoInstallments_\(transaction.name)")
             }
-
-            if CreateFixedFromTransaction.canCreate(transaction) {
-                Button {
-                    activeSheet = .createFixedFromTransaction(transaction)
-                } label: {
-                    Label("Make Fixed", systemImage: "arrow.triangle.2.circlepath")
-                }
+        case .makeFixed:
+            Button { activeSheet = .createFixedFromTransaction(transaction) } label: { Label(action.title, systemImage: action.systemImage) }
                 .tint(.indigo)
                 .accessibilityIdentifier("createFixedFromTransaction_\(transaction.name)")
-            }
-
-            if periods.count > 1 {
-                Button {
-                    activeSheet = .moveToPeriod(transaction)
-                } label: {
-                    Label("Move to Period", systemImage: "calendar.badge.clock")
-                }
+        case .moveToPeriod:
+            Button { activeSheet = .moveToPeriod(transaction) } label: { Label(action.title, systemImage: action.systemImage) }
                 .tint(.teal)
                 .accessibilityIdentifier("moveToPeriod_\(transaction.name)")
+        case .pair:
+            Button { activeSheet = .markReview(transaction) } label: { Label(action.title, systemImage: action.systemImage) }
+                .tint(.yellow)
+                .accessibilityIdentifier("flagForReview_\(transaction.name)")
+        case .exclude:
+            Button { Task { await viewModel.toggleExcluded(transaction) } } label: {
+                Label(excludeTitle(transaction), systemImage: transaction.isExcluded ? "eye" : "eye.slash")
             }
+            .tint(.gray)
+            .accessibilityIdentifier("excludeTransaction_\(transaction.name)")
+        case .delete:
+            Button(role: .destructive) { requestDelete(transaction, viewModel: viewModel) } label: { Label(action.title, systemImage: action.systemImage) }
+                .accessibilityIdentifier("deleteTransaction_\(transaction.name)")
+        case .markPaid, .matchTransactions:
+            EmptyView()
         }
+    }
 
-        // Restores the "unmark paid" action for a Fixed bill whose confirmed
-        // match hides its own row (issue #97) — mirrors `fixedLeadingSwipeActions`
-        // exactly, but unmarks the matched Fixed transaction, not this row.
-        if canEdit, let matchedFixed, matchedFixed.isPaid, let viewModel {
+    private func excludeTitle(_ transaction: Wellspent_V1_Transaction) -> String {
+        transaction.isExcluded
+            ? String(localized: "Include", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
+            : RowAction.exclude.title
+    }
+
+    @ViewBuilder
+    private func spendingSwipe(for transaction: Wellspent_V1_Transaction, side: SwipeSide, viewModel: TransactionsViewModel) -> some View {
+        let applicable = spendingActions(for: transaction)
+        ForEach(swipeSettings.actions(for: .spending, side).filter(applicable.contains)) { action in
+            spendingButton(action, for: transaction, viewModel: viewModel)
+        }
+    }
+
+    /// The hold menu: everything this row can do. Unmark Paid for a Fixed bill hidden behind this row's
+    /// confirmed match (issue #97) sits just above Delete.
+    @ViewBuilder
+    private func spendingMenu(
+        for transaction: Wellspent_V1_Transaction, matchedFixed: Wellspent_V1_Transaction?, viewModel: TransactionsViewModel
+    ) -> some View {
+        let applicable = spendingActions(for: transaction)
+        ForEach(applicable.filter { $0 != .delete }) { action in
+            spendingButton(action, for: transaction, viewModel: viewModel)
+        }
+        if canEdit, let matchedFixed, matchedFixed.isPaid {
             Button {
                 Self.logger.info("unmark paid tapped (via matched variable) transactionID=\(matchedFixed.id, privacy: .public)")
                 Task {
@@ -570,45 +602,12 @@ struct TransactionsListView: View {
                     await reviewViewModel?.load()
                 }
             } label: {
-                Label("Unmark Paid", systemImage: "xmark.circle")
+                Label(String(localized: "Unmark Paid", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale), systemImage: "xmark.circle")
             }
-            .tint(.gray)
             .accessibilityIdentifier("unmarkPaid_\(matchedFixed.name)")
         }
-    }
-
-    @ViewBuilder
-    private func trailingSwipeActions(for transaction: Wellspent_V1_Transaction, viewModel: TransactionsViewModel) -> some View {
-        if canEdit {
-            Button {
-                activeSheet = .markReview(transaction)
-            } label: {
-                Label("Pair", systemImage: "link")
-            }
-            .tint(.yellow)
-            .accessibilityIdentifier("flagForReview_\(transaction.name)")
-        }
-
-        if canEdit {
-            Button {
-                Task { await viewModel.toggleExcluded(transaction) }
-            } label: {
-                Label(transaction.isExcluded ? "Include" : "Exclude", systemImage: transaction.isExcluded ? "eye" : "eye.slash")
-            }
-            .tint(.gray)
-            // Re-including a converted purchase would count it alongside
-            // the plan built from it.
-            .disabled(!transaction.installmentFixedExpenseID.isEmpty)
-            .accessibilityIdentifier("excludeTransaction_\(transaction.name)")
-        }
-
-        if canEdit && !transaction.isPlaidImported {
-            Button(role: .destructive) {
-                requestDelete(transaction, viewModel: viewModel)
-            } label: {
-                Label("Delete", systemImage: "trash")
-            }
-            .accessibilityIdentifier("deleteTransaction_\(transaction.name)")
+        if applicable.contains(.delete) {
+            spendingButton(.delete, for: transaction, viewModel: viewModel)
         }
     }
 
@@ -656,10 +655,8 @@ struct TransactionsListView: View {
         .presentationDetents([.medium, .large])
     }
 
-    /// Row content for a Variable transaction. Every action that used to be
-    /// an inline trailing button (flag/split/create-fixed/exclude) lives in
-    /// `leadingSwipeActions`/`trailingSwipeActions` instead (issue #92) — the
-    /// only tap target left on the row itself is the category chip.
+    /// Row content for a Variable transaction. Its actions live in the swipes (the user's two per side)
+    /// and the hold menu (all of them) — the only tap target left on the row itself is the category chip.
     private func variableRow(_ transaction: Wellspent_V1_Transaction, viewModel: TransactionsViewModel, reviews: [Wellspent_V1_TransactionReview]) -> some View {
         let isReceived = TransactionAmountFormatting.isReceived(units: transaction.amount.units, nanos: transaction.amount.nanos)
         let pendingMatchName = viewModel.pendingMatchName(for: transaction, reviews: reviews)
@@ -764,12 +761,9 @@ struct TransactionsListView: View {
                 .accessibilityIdentifier("matchedFixedExpense_\(transaction.name)")
             }
         }
-        .swipeActions(edge: .leading) {
-            leadingSwipeActions(for: transaction, matchedFixed: matchedFixed, viewModel: viewModel)
-        }
-        .swipeActions(edge: .trailing) {
-            trailingSwipeActions(for: transaction, viewModel: viewModel)
-        }
+        .swipeActions(edge: .leading) { spendingSwipe(for: transaction, side: .leading, viewModel: viewModel) }
+        .swipeActions(edge: .trailing) { spendingSwipe(for: transaction, side: .trailing, viewModel: viewModel) }
+        .contextMenu { spendingMenu(for: transaction, matchedFixed: matchedFixed, viewModel: viewModel) }
     }
 
     /// Tap-to-recategorize chip (issue #92) — reads "Categorize", dashed
@@ -808,11 +802,10 @@ struct TransactionsListView: View {
 
     // MARK: Fixed row
 
-    /// A Fixed row's occurrence-only actions: Mark Paid/Unmark (leading),
-    /// Match Transactions/Exclude/Delete-this-occurrence (trailing). There is
-    /// deliberately no "Edit" action here — editing the underlying recurring
-    /// template is reached only from Plan's Fixed Expenses sub-tab, not this
-    /// merged list.
+    /// A Fixed row's occurrence-only actions (Mark Paid/Unmark, Move, Match Transactions, Exclude,
+    /// Delete-this-occurrence), as swipes and in the hold menu. There is deliberately no "Edit" action
+    /// here — editing the underlying recurring template is reached only from Plan's Fixed Expenses
+    /// sub-tab, not this merged list.
     private func fixedRow(_ transaction: Wellspent_V1_Transaction, viewModel: TransactionsViewModel) -> some View {
         FixedExpenseRow(
             transaction: transaction,
@@ -822,22 +815,30 @@ struct TransactionsListView: View {
             canMutate: canEdit,
             autoUpdatePlannedAmount: viewModel.autoUpdatePlannedAmount
         )
-        .swipeActions(edge: .leading) {
-            fixedLeadingSwipeActions(for: transaction, viewModel: viewModel)
-        }
-        .swipeActions(edge: .trailing) {
-            fixedTrailingSwipeActions(for: transaction, viewModel: viewModel)
+        .swipeActions(edge: .leading) { fixedSwipe(for: transaction, side: .leading, viewModel: viewModel) }
+        .swipeActions(edge: .trailing) { fixedSwipe(for: transaction, side: .trailing, viewModel: viewModel) }
+        .contextMenu { fixedMenu(for: transaction, viewModel: viewModel) }
+    }
+
+    /// What a Fixed row can do right now, in hold-menu order (Delete last).
+    private func fixedActions(for transaction: Wellspent_V1_Transaction) -> [RowAction] {
+        guard canEdit else { return [] }
+        return RowKind.fixed.actions.filter { action in
+            switch action {
+            case .moveToPeriod: return periods.count > 1
+            case .matchTransactions: return !transaction.isPaid
+            default: return true
+            }
         }
     }
 
     @ViewBuilder
-    private func fixedLeadingSwipeActions(for transaction: Wellspent_V1_Transaction, viewModel: TransactionsViewModel) -> some View {
-        if canEdit {
+    private func fixedButton(_ action: RowAction, for transaction: Wellspent_V1_Transaction, viewModel: TransactionsViewModel) -> some View {
+        switch action {
+        case .markPaid:
             if transaction.isPaid {
-                // No mockup analog for an "unmark" action — deliberately not
-                // toast+Undo'd: the only real "undo" of an unmark is
-                // re-entering the paid amount/date in `MarkAsPaidView`, which
-                // a toast button can't supply.
+                // Not toast+Undo'd: the only real undo of an unmark is re-entering the paid amount/date in
+                // `MarkAsPaidView`, which a toast button can't supply.
                 Button {
                     Self.logger.info("unmark paid tapped transactionID=\(transaction.id, privacy: .public)")
                     Task {
@@ -845,59 +846,49 @@ struct TransactionsListView: View {
                         await reviewViewModel?.load()
                     }
                 } label: {
-                    Label("Unmark Paid", systemImage: "xmark.circle")
+                    Label(String(localized: "Unmark Paid", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale), systemImage: "xmark.circle")
                 }
                 .tint(.gray)
                 .accessibilityIdentifier("unmarkPaid_\(transaction.name)")
             } else {
-                Button {
-                    activeSheet = .markPaid(transaction)
-                } label: {
-                    Label("Mark Paid", systemImage: "checkmark.circle")
-                }
-                .tint(.green)
-                .accessibilityIdentifier("markPaid_\(transaction.name)")
+                Button { activeSheet = .markPaid(transaction) } label: { Label(action.title, systemImage: action.systemImage) }
+                    .tint(.green)
+                    .accessibilityIdentifier("markPaid_\(transaction.name)")
             }
-
-            if periods.count > 1 {
-                Button {
-                    activeSheet = .moveToPeriod(transaction)
-                } label: {
-                    Label("Move to Period", systemImage: "calendar.badge.clock")
-                }
+        case .moveToPeriod:
+            Button { activeSheet = .moveToPeriod(transaction) } label: { Label(action.title, systemImage: action.systemImage) }
                 .tint(.teal)
                 .accessibilityIdentifier("moveToPeriod_\(transaction.name)")
+        case .matchTransactions:
+            Button { activeSheet = .matchTransactions(transaction) } label: { Label(action.title, systemImage: action.systemImage) }
+                .tint(.indigo)
+                .accessibilityIdentifier("matchTransactions_\(transaction.name)")
+        case .exclude:
+            Button { requestToggleExcludedFixed(transaction, viewModel: viewModel) } label: {
+                Label(excludeTitle(transaction), systemImage: transaction.isExcluded ? "eye" : "eye.slash")
             }
+            .tint(.gray)
+            .accessibilityIdentifier("excludeFixedExpense_\(transaction.name)")
+        case .delete:
+            Button(role: .destructive) { requestDeleteFixed(transaction, viewModel: viewModel) } label: { Label(action.title, systemImage: action.systemImage) }
+                .accessibilityIdentifier("deleteTransaction_\(transaction.name)")
+        case .edit, .split, .makeFixed, .pair:
+            EmptyView()
         }
     }
 
     @ViewBuilder
-    private func fixedTrailingSwipeActions(for transaction: Wellspent_V1_Transaction, viewModel: TransactionsViewModel) -> some View {
-        if canEdit && !transaction.isPaid {
-            Button {
-                activeSheet = .matchTransactions(transaction)
-            } label: {
-                Label("Match Transactions", systemImage: "link.badge.plus")
-            }
-            .tint(.indigo)
-            .accessibilityIdentifier("matchTransactions_\(transaction.name)")
+    private func fixedSwipe(for transaction: Wellspent_V1_Transaction, side: SwipeSide, viewModel: TransactionsViewModel) -> some View {
+        let applicable = fixedActions(for: transaction)
+        ForEach(swipeSettings.actions(for: .fixed, side).filter(applicable.contains)) { action in
+            fixedButton(action, for: transaction, viewModel: viewModel)
         }
+    }
 
-        if canEdit {
-            Button {
-                requestToggleExcludedFixed(transaction, viewModel: viewModel)
-            } label: {
-                Label(transaction.isExcluded ? "Include" : "Exclude", systemImage: transaction.isExcluded ? "eye" : "eye.slash")
-            }
-            .tint(.gray)
-            .accessibilityIdentifier("excludeFixedExpense_\(transaction.name)")
-
-            Button(role: .destructive) {
-                requestDeleteFixed(transaction, viewModel: viewModel)
-            } label: {
-                Label("Delete", systemImage: "trash")
-            }
-            .accessibilityIdentifier("deleteTransaction_\(transaction.name)")
+    @ViewBuilder
+    private func fixedMenu(for transaction: Wellspent_V1_Transaction, viewModel: TransactionsViewModel) -> some View {
+        ForEach(fixedActions(for: transaction)) { action in
+            fixedButton(action, for: transaction, viewModel: viewModel)
         }
     }
 
