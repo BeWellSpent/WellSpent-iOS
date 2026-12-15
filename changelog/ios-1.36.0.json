@@ -611,6 +611,16 @@
       "changeType": "added",
       "summaryEn": "Bank Connections shows when a member's link is paused because they haven't used the app in 30 days, and when a link was disconnected after 60 days, with a Reconnect button for its owner.",
       "summaryEs": "Conexiones bancarias muestra cuándo la conexión de un miembro está en pausa porque no usa la app desde hace 30 días, y cuándo se desconectó tras 60 días, con un botón Reconectar para su titular."
+    },
+    {
+      "changeType": "fixed",
+      "summaryEn": "Making a transaction fixed now shows it paired with the new fixed expense right away, instead of as two separate rows until you restart the app.",
+      "summaryEs": "Convertir una transacción en fija ahora la muestra enlazada con el nuevo gasto fijo de inmediato, en vez de como dos filas separadas hasta reiniciar la app."
+    },
+    {
+      "changeType": "fixed",
+      "summaryEn": "A transaction that settled a fixed bill now expands when you tap anywhere on its row, instead of only on a tiny chevron that was easy to miss in favour of the category.",
+      "summaryEs": "Una transacción que saldó un gasto fijo ahora se expande al tocar cualquier parte de su fila, en vez de solo en un chevrón diminuto que era fácil de errar y abría la categoría."
     }
   ]
 }

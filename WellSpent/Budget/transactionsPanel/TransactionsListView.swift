@@ -346,7 +346,11 @@ struct TransactionsListView: View {
                 budgetPeriodID: budgetPeriodID,
                 authenticatedRESTClient: authenticatedRESTClient
             ) {
-                Task { await viewModel.load() }
+                // The backend confirms a review linking the two rows; without reloading it they show apart (#164).
+                Task {
+                    await reviewViewModel?.load()
+                    await viewModel.load()
+                }
             }
 
         case .recategorize(let transaction):
@@ -759,6 +763,16 @@ struct TransactionsListView: View {
                 .padding(.leading, 20)
                 .padding(.top, 6)
                 .accessibilityIdentifier("matchedFixedExpense_\(transaction.name)")
+            }
+        }
+        // The chevron alone is too small a target next to the category chip (#165): a tap anywhere on the row expands.
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard matchedFixed != nil else { return }
+            if isExpanded {
+                expandedMatchedTransactionIDs.remove(transaction.id)
+            } else {
+                expandedMatchedTransactionIDs.insert(transaction.id)
             }
         }
         .swipeActions(edge: .leading) { spendingSwipe(for: transaction, side: .leading, viewModel: viewModel) }
