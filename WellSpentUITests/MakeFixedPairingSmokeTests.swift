@@ -38,6 +38,13 @@ final class MakeFixedPairingSmokeTests: XCTestCase {
 
         XCTAssertTrue(app.buttons["expandMatchedFixed_\(name)"].waitForExistence(timeout: 10), "the variable row shows its linked fixed bill without a restart")
 
+        // Tapping the row itself (not the chevron) expands and collapses the linked bill (#165).
+        let linked = app.descendants(matching: .any)["matchedFixedExpense_\(name)"]
+        row.tap()
+        XCTAssertTrue(linked.waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertFalse(linked.waitForExistence(timeout: 2))
+
         deleteCurrentBudget(app)
     }
 }

@@ -765,6 +765,16 @@ struct TransactionsListView: View {
                 .accessibilityIdentifier("matchedFixedExpense_\(transaction.name)")
             }
         }
+        // The chevron alone is too small a target next to the category chip (#165): a tap anywhere on the row expands.
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard matchedFixed != nil else { return }
+            if isExpanded {
+                expandedMatchedTransactionIDs.remove(transaction.id)
+            } else {
+                expandedMatchedTransactionIDs.insert(transaction.id)
+            }
+        }
         .swipeActions(edge: .leading) { spendingSwipe(for: transaction, side: .leading, viewModel: viewModel) }
         .swipeActions(edge: .trailing) { spendingSwipe(for: transaction, side: .trailing, viewModel: viewModel) }
         .contextMenu { spendingMenu(for: transaction, matchedFixed: matchedFixed, viewModel: viewModel) }
