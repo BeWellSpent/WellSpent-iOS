@@ -346,7 +346,11 @@ struct TransactionsListView: View {
                 budgetPeriodID: budgetPeriodID,
                 authenticatedRESTClient: authenticatedRESTClient
             ) {
-                Task { await viewModel.load() }
+                // The backend confirms a review linking the two rows; without reloading it they show apart (#164).
+                Task {
+                    await reviewViewModel?.load()
+                    await viewModel.load()
+                }
             }
 
         case .recategorize(let transaction):
