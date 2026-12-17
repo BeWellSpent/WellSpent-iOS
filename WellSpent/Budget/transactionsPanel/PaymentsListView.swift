@@ -272,10 +272,31 @@ struct PaymentsListView: View {
         }
     }
 
+    /// The Fixed bill this payment settled (confirmed review), if any — its row is hidden, so this is the only way back to it (#167).
+    private func settledBill(of transaction: Wellspent_V1_Transaction, viewModel: TransactionsViewModel) -> Wellspent_V1_Transaction? {
+        viewModel.matchedFixedTransaction(for: transaction, reviews: reviewViewModel?.reviews ?? [])
+    }
+
     @ViewBuilder
     private func paymentMenu(_ transaction: Wellspent_V1_Transaction, viewModel: TransactionsViewModel) -> some View {
-        ForEach(paymentActions(for: transaction)) { action in
+        let applicable = paymentActions(for: transaction)
+        ForEach(applicable.filter { $0 != .delete }) { action in
             paymentButton(action, for: transaction, viewModel: viewModel)
+        }
+        if canEdit, let bill = settledBill(of: transaction, viewModel: viewModel), bill.isPaid {
+            Button {
+                Self.logger.info("unmark paid tapped (via payment) transactionID=\(bill.id, privacy: .public) paymentID=\(transaction.id, privacy: .public)")
+                Task {
+                    await viewModel.unmark(bill)
+                    await reviewViewModel?.load()
+                }
+            } label: {
+                Label("Unmark Paid (\(bill.name))", systemImage: "xmark.circle")
+            }
+            .accessibilityIdentifier("unmarkPaid_\(bill.name)")
+        }
+        if applicable.contains(.delete) {
+            paymentButton(.delete, for: transaction, viewModel: viewModel)
         }
     }
 
@@ -436,6 +457,15 @@ struct PaymentsListView: View {
                     Text("·")
                     ColorDotView(hex: viewModel.paymentMethodColor(for: transaction.paymentMethodID), diameter: 8)
                     Text(methodName)
+                }
+                if let bill = settledBill(of: transaction, viewModel: viewModel) {
+                    Text("Pays \(bill.name)")
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 1)
+                        .background(Capsule().fill(Color.accentColor.opacity(0.12)))
+                        .foregroundStyle(Color.accentColor)
+                        .accessibilityIdentifier("paysBill_\(transaction.name)")
                 }
             }
             .font(.caption)
