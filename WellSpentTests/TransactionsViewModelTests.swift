@@ -116,6 +116,19 @@ struct TransactionsViewModelTests {
         #expect(viewModel.matchedFixedTransaction(for: fixed, reviews: reviews) == nil)
     }
 
+    @Test("a card payment that settled a bill resolves to that bill while the bill stays hidden (#167)")
+    func cardPaymentResolvesItsSettledBill() {
+        let viewModel = makeViewModel()
+        let bill = tx(id: "bill-1", categoryID: groceriesCategory.id, units: 60)
+        let payment = tx(id: "payment-1", categoryID: paymentCategory.id, units: 60)
+        viewModel.setStateForTesting(transactions: [bill, payment], categories: [groceriesCategory])
+        let reviews = [review(transactionID: "payment-1", matchedTransactionID: "bill-1")]
+
+        #expect(viewModel.matchedFixedTransaction(for: payment, reviews: reviews)?.id == "bill-1")
+        #expect(viewModel.paymentTransactions(reviews: reviews).map(\.id) == ["payment-1"])
+        #expect(viewModel.visibleTransactions(reviews: reviews).isEmpty)
+    }
+
     @Test("paymentsTotalText sums only the payment rows")
     func paymentsTotalSumsCorrectly() {
         let viewModel = makeViewModel()

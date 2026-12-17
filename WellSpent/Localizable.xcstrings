@@ -1,6 +1,40 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Pays %@" : {
+      "comment" : "Payments tab: the bill this card payment settled.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pays %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paga %@"
+          }
+        }
+      }
+    },
+    "Unmark Paid (%@)" : {
+      "comment" : "Hold menu on a payment that settled a bill; %@ is the bill.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unmark Paid (%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desmarcar pagado (%@)"
+          }
+        }
+      }
+    },
     "Transfer included" : {
       "localizations" : {
         "en" : {

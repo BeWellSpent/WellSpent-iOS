@@ -621,6 +621,11 @@
       "changeType": "fixed",
       "summaryEn": "A transaction that settled a fixed bill now expands when you tap anywhere on its row, instead of only on a tiny chevron that was easy to miss in favour of the category.",
       "summaryEs": "Una transacción que saldó un gasto fijo ahora se expande al tocar cualquier parte de su fila, en vez de solo en un chevrón diminuto que era fácil de errar y abría la categoría."
+    },
+    {
+      "changeType": "fixed",
+      "summaryEn": "A card payment or transfer that was paired with a bill now shows which bill it pays, and its hold menu offers Unmark Paid, so a wrong pairing can be undone from Payments or Transfers instead of leaving the bill hidden.",
+      "summaryEs": "Un pago de tarjeta o transferencia emparejado con un gasto fijo ahora muestra qué gasto paga, y su menú de mantener pulsado ofrece Desmarcar pagado, para poder deshacer un emparejamiento equivocado desde Pagos o Transferencias en vez de dejar el gasto oculto."
     }
   ]
 }

@@ -47,4 +47,53 @@ final class MakeFixedPairingSmokeTests: XCTestCase {
 
         deleteCurrentBudget(app)
     }
+
+    /// A payment that settled a bill shows which one and can undo it from the Payments tab (#167).
+    @MainActor
+    func testPaymentThatSettledABillShowsItAndUnmarksIt() throws {
+        let app = XCUIApplication()
+        try signInToEmptyAccount(app)
+        createBudget(app, name: "UITest PaysBill \(Int(Date().timeIntervalSince1970))", paymentMethodName: "UITest Card")
+
+        app.tabBars.buttons["Home"].tap()
+        XCTAssertTrue(app.segmentedControls["overviewSubTabPicker"].waitForExistence(timeout: 10))
+        app.segmentedControls["overviewSubTabPicker"].buttons.element(boundBy: 1).tap()
+        app.buttons["addTransactionButton"].tap()
+        app.buttons["addVariableTransactionMenuItem"].tap()
+        let name = "UITest pays bill"
+        let nameField = app.textFields["transactionNameField"]
+        nameField.tap()
+        nameField.typeText(name)
+        let amountField = app.textFields["transactionAmountField"]
+        amountField.tap()
+        amountField.typeText("40")
+        app.buttons["transactionPaymentMethodPicker"].tap()
+        app.buttons["transactionPaymentMethodPicker_option_UITest Card"].tap()
+        app.buttons["saveTransactionButton"].tap()
+        let row = app.staticTexts[name]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+
+        // Make it fixed (links the pair), then re-file the row as a card payment.
+        row.press(forDuration: 1.2)
+        app.buttons["createFixedFromTransaction_\(name)"].tap()
+        app.buttons["createFixedFromTransactionButton"].tap()
+        XCTAssertTrue(app.buttons["expandMatchedFixed_\(name)"].waitForExistence(timeout: 10))
+        row.press(forDuration: 1.2)
+        app.buttons["editTransaction_\(name)"].tap()
+        app.buttons["transactionFlow_payment"].tap()
+        app.buttons["saveTransactionButton"].tap()
+
+        app.segmentedControls["overviewSubTabPicker"].buttons.element(boundBy: 2).tap()
+        let paymentRow = app.staticTexts[name]
+        XCTAssertTrue(paymentRow.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["paysBill_\(name)"].waitForExistence(timeout: 5), "the payment says which bill it pays")
+
+        paymentRow.press(forDuration: 1.2)
+        let unmark = app.buttons["unmarkPaid_\(name)"]
+        XCTAssertTrue(unmark.waitForExistence(timeout: 5), "the hold menu can undo the pairing")
+        unmark.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["paysBill_\(name)"].waitForNonExistence(timeout: 10), "the tag goes once unpaired")
+
+        deleteCurrentBudget(app)
+    }
 }
