@@ -158,6 +158,8 @@ Authored as `changelog/ios-<MARKETING_VERSION>.json` in the same change (format 
 
 ## Release checklist (App Store, post-TestFlight)
 
+**Forced update:** the server's `APP_MIN_BUILD_IOS` / `APP_UPDATE_URL_IOS` (see `docs/operations/app-update-gate.md`, workspace root) block every build below the minimum with a full-screen Update gate. Raise the minimum by hand, only after the newer build is installable (TestFlight processed / live on the App Store); builds before 154 have no gate.
+
 TestFlight distribution alone does **not** make the app public — nothing is visible on the App Store until a full listing is submitted and approved. Don't submit for review without explicit user confirmation; when ready to go beyond TestFlight-only, App Store Connect also offers an **Unlisted** distribution option (Pricing and Availability → App Store Distribution) as a middle ground — a real listing/link, but excluded from search/browse/charts.
 
 **Blockers to close before submitting a public listing:**

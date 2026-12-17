@@ -176,6 +176,7 @@ public typealias ChangelogResponse = Components.Schemas.ChangelogResponse
 public typealias ChangelogComponent = Components.Schemas.ChangelogComponent
 public typealias ChangeType = Components.Schemas.ChangeType
 public typealias LocalizedText = Components.Schemas.LocalizedText
+public typealias AppVersionPolicy = Components.Schemas.AppVersionPolicy
 
 /// Lets call sites write `message: ["en": "..."]` instead of
 /// `LocalizedText(additionalProperties: ["en": "..."])`.
@@ -210,5 +211,10 @@ public extension Client {
     func changelog(components: [ChangelogComponent] = []) async throws -> ChangelogResponse {
         try await listChangelog(.init(query: .init(component: components.isEmpty ? nil : components)))
             .ok.body.json
+    }
+
+    /// The minimum iOS build the server enforces, or nil when none is.
+    func iosVersionPolicy() async throws -> AppVersionPolicy? {
+        try await getAppVersionPolicy(.init(query: .init(platform: .ios))).ok.body.json.policy
     }
 }
