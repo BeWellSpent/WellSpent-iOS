@@ -31,6 +31,9 @@ struct RootView: View {
     /// Built from the *public* client, so the banner works signed out — an
     /// outage notice has to reach someone stuck on the login screen.
     @State private var statusBannerViewModel: StatusBannerViewModel?
+    /// Created on first appear (needs the session's client); nil reads as
+    /// "still deciding", so nothing but a spinner shows until it exists.
+    @State private var updateGateViewModel: AppUpdateGateViewModel?
 
     private static let pendingInviteTokenKey = "pendingInviteToken"
 
@@ -50,6 +53,10 @@ struct RootView: View {
         return false
     }
 
+    /// False until the update check has allowed this build; gates anything
+    /// that would act on the user's behalf (permission prompts, invites).
+    private var isAppUsable: Bool { updateGateViewModel?.state == .allowed }
+
     var body: some View {
         VStack(spacing: 0) {
             if let statusBannerViewModel {
@@ -66,12 +73,21 @@ struct RootView: View {
             }
             await statusBannerViewModel?.load()
         }
+        .task {
+            if updateGateViewModel == nil {
+                updateGateViewModel = AppUpdateGateViewModel(publicClient: session.publicRESTClient)
+            }
+            await updateGateViewModel?.load()
+        }
     }
 
     private var content: some View {
         Group {
-            if session.isResolvingSession {
-                // Cold-start resume in progress (reading the Keychain-gated
+            if let updateGateViewModel, case .required(let policy) = updateGateViewModel.state {
+                // First branch: an outdated build sees nothing else, signed in or out.
+                AppUpdateGateView(policy: policy)
+            } else if !isAppUsable || session.isResolvingSession {
+                // Update check pending, or cold-start resume in progress (reading the Keychain-gated
                 // refresh token) — avoids flashing the login screen first.
                 ProgressView()
             } else if session.isAwaitingUnlock {
@@ -133,6 +149,7 @@ struct RootView: View {
                 // there's no polling here, unlike web, since a backgrounded
                 // app isn't showing anything to refresh.
                 Task { await statusBannerViewModel?.load() }
+                Task { await updateGateViewModel?.load() }
                 // Opening the app (including via a tapped notification, which
                 // also lands here) should clear the Home Screen badge — the
                 // backend always sends a flat `badge: 1` per push, so nothing
@@ -155,28 +172,28 @@ struct RootView: View {
                 isInvitePreviewPresented = true
             }
         }
-        .task(id: session.isAuthenticated) {
+        .task(id: session.isAuthenticated && isAppUsable) {
             // Requesting push permission at cold launch, before the user has
             // even logged in, would be a jarring first-run experience — ask
             // once authenticated instead. `.task(id:)` re-fires on every
             // login (including after a logout/login cycle), which is a
             // harmless re-registration if already authorized.
-            guard session.isAuthenticated else { return }
+            guard session.isAuthenticated, isAppUsable else { return }
             await PushNotificationRegistrar.requestPermissionIfNeeded()
         }
-        .task(id: session.isAuthenticated) {
+        .task(id: session.isAuthenticated && isAppUsable) {
             // Same "after login, not at cold launch" posture as push —
             // a separate `.task(id:)` block (not folded into the one above)
             // so a future change to either permission's timing doesn't
             // accidentally couple the two.
-            guard session.isAuthenticated else { return }
+            guard session.isAuthenticated, isAppUsable else { return }
             await TrackingPermission.requestIfNeeded()
         }
         // Suppressed while either gate is up, so an invite can't be accepted
         // around one. The token is kept, not discarded, so the cover returns
         // on its own once the account verifies and its profile is complete.
         .fullScreenCover(isPresented: Binding(
-            get: { isInvitePreviewPresented && !isEmailUnverified && !isProfileIncomplete },
+            get: { isInvitePreviewPresented && !isEmailUnverified && !isProfileIncomplete && isAppUsable },
             set: { isInvitePreviewPresented = $0 }
         )) {
             if let pendingInviteToken {

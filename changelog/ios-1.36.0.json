@@ -626,6 +626,11 @@
       "changeType": "fixed",
       "summaryEn": "A card payment or transfer that was paired with a bill now shows which bill it pays, and its hold menu offers Unmark Paid, so a wrong pairing can be undone from Payments or Transfers instead of leaving the bill hidden.",
       "summaryEs": "Un pago de tarjeta o transferencia emparejado con un gasto fijo ahora muestra qué gasto paga, y su menú de mantener pulsado ofrece Desmarcar pagado, para poder deshacer un emparejamiento equivocado desde Pagos o Transferencias en vez de dejar el gasto oculto."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "When a newer version of WellSpent is required, the app now shows an Update screen first and nothing else, with a button to the App Store or TestFlight, instead of letting an outdated build keep running.",
+      "summaryEs": "Cuando se requiere una versión más nueva de WellSpent, la app ahora muestra primero una pantalla de actualización y nada más, con un botón a la App Store o TestFlight, en vez de dejar que una versión antigua siga funcionando."
     }
   ]
 }
