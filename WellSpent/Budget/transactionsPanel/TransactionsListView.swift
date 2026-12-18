@@ -324,6 +324,8 @@ struct TransactionsListView: View {
                 budgetProfileID: budgetProfileID,
                 currencyCode: currencyCode,
                 localeIdentifier: localeIdentifier,
+                paymentMethods: viewModel.paymentMethods,
+                people: viewModel.people,
                 authenticatedRESTClient: authenticatedRESTClient
             ) {
                 Task { await reviewViewModel?.load() }
@@ -513,7 +515,7 @@ struct TransactionsListView: View {
     // MARK: Variable row
 
     /// What a Variable row can do right now, in hold-menu order (Delete last); swipes show the user's picks from it.
-    private func spendingActions(for transaction: Wellspent_V1_Transaction) -> [RowAction] {
+    private func spendingActions(for transaction: Wellspent_V1_Transaction, isPaired: Bool) -> [RowAction] {
         guard canEdit else { return [] }
         let isInstallment = !transaction.installmentFixedExpenseID.isEmpty
         return RowKind.spending.actions.filter { action in
@@ -524,6 +526,7 @@ struct TransactionsListView: View {
             // Re-including a converted purchase would count it alongside the plan built from it.
             case .exclude: return !isInstallment
             case .delete: return !transaction.isPlaidImported
+            case .pair: return action.isOffered(onPairedRow: isPaired)
             default: return true
             }
         }
@@ -581,8 +584,8 @@ struct TransactionsListView: View {
     }
 
     @ViewBuilder
-    private func spendingSwipe(for transaction: Wellspent_V1_Transaction, side: SwipeSide, viewModel: TransactionsViewModel) -> some View {
-        let applicable = spendingActions(for: transaction)
+    private func spendingSwipe(for transaction: Wellspent_V1_Transaction, isPaired: Bool, side: SwipeSide, viewModel: TransactionsViewModel) -> some View {
+        let applicable = spendingActions(for: transaction, isPaired: isPaired)
         ForEach(swipeSettings.actions(for: .spending, side).filter(applicable.contains)) { action in
             spendingButton(action, for: transaction, viewModel: viewModel)
         }
@@ -594,7 +597,7 @@ struct TransactionsListView: View {
     private func spendingMenu(
         for transaction: Wellspent_V1_Transaction, matchedFixed: Wellspent_V1_Transaction?, viewModel: TransactionsViewModel
     ) -> some View {
-        let applicable = spendingActions(for: transaction)
+        let applicable = spendingActions(for: transaction, isPaired: matchedFixed != nil)
         ForEach(applicable.filter { $0 != .delete }) { action in
             spendingButton(action, for: transaction, viewModel: viewModel)
         }
@@ -775,8 +778,8 @@ struct TransactionsListView: View {
                 expandedMatchedTransactionIDs.insert(transaction.id)
             }
         }
-        .swipeActions(edge: .leading) { spendingSwipe(for: transaction, side: .leading, viewModel: viewModel) }
-        .swipeActions(edge: .trailing) { spendingSwipe(for: transaction, side: .trailing, viewModel: viewModel) }
+        .swipeActions(edge: .leading) { spendingSwipe(for: transaction, isPaired: matchedFixed != nil, side: .leading, viewModel: viewModel) }
+        .swipeActions(edge: .trailing) { spendingSwipe(for: transaction, isPaired: matchedFixed != nil, side: .trailing, viewModel: viewModel) }
         .contextMenu { spendingMenu(for: transaction, matchedFixed: matchedFixed, viewModel: viewModel) }
     }
 

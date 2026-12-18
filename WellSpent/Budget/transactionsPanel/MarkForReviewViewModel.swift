@@ -1,3 +1,5 @@
+import Foundation
+import os
 import Observation
 import WellSpentAPI
 import WellSpentREST
@@ -12,6 +14,8 @@ final class MarkForReviewViewModel {
     private(set) var isSubmitting = false
     private(set) var fixedTransactions: [Wellspent_V1_Transaction] = []
     private(set) var errorMessage: String?
+
+    private static let logger = AppLogger.logger("MarkForReview")
 
     let budgetPeriodID: String
     let budgetProfileID: String
@@ -35,11 +39,13 @@ final class MarkForReviewViewModel {
                 transactionType: BudgetRESTMapping.restExpenseType(from: TransactionsViewModel.fixedTypeID)
             )))
             guard case .ok(let ok) = output, let body = try? ok.body.json else {
+                Self.logger.error("pair candidates load failed period=\(self.budgetPeriodID, privacy: .public)")
                 errorMessage = "Couldn't load fixed expenses."
                 return
             }
             fixedTransactions = body.transactions.map(BudgetRESTMapping.transaction(from:))
         } catch {
+            Self.logger.error("pair candidates load threw period=\(self.budgetPeriodID, privacy: .public) error=\(error.localizedDescription, privacy: .public)")
             errorMessage = RESTNetworkError.connectivityMessage(for: error) ?? "Couldn't load fixed expenses."
         }
     }
@@ -55,11 +61,13 @@ final class MarkForReviewViewModel {
                 path: .init(id: transaction.id),
                 body: .json(.init(matchedTransactionId: matchedTransaction.id, budgetProfileId: budgetProfileID))
             )) else {
+                Self.logger.error("pair rejected tx=\(transaction.id, privacy: .public) bill=\(matchedTransaction.id, privacy: .public)")
                 errorMessage = fallback
                 return false
             }
             return true
         } catch {
+            Self.logger.error("pair threw tx=\(transaction.id, privacy: .public) bill=\(matchedTransaction.id, privacy: .public) error=\(error.localizedDescription, privacy: .public)")
             errorMessage = RESTNetworkError.connectivityMessage(for: error) ?? fallback
             return false
         }

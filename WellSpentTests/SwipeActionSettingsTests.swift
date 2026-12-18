@@ -57,4 +57,13 @@ struct SwipeActionSettingsTests {
     func deleteIsLast() {
         for kind in RowKind.allCases { #expect(kind.actions.last == .delete) }
     }
+
+    @Test("Pair is offered on an unpaired row and hidden on a paired one; nothing else changes")
+    func pairHiddenOnAPairedRow() {
+        #expect(RowAction.pair.isOffered(onPairedRow: false))
+        #expect(!RowAction.pair.isOffered(onPairedRow: true))
+        for action in RowAction.allCases where action != .pair {
+            #expect(action.isOffered(onPairedRow: true))
+        }
+    }
 }

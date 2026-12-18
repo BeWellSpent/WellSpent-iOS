@@ -24,6 +24,11 @@ nonisolated enum RowAction: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Pairing has nothing to do on a row that already has a confirmed match; it is undone with Unmark Paid.
+    func isOffered(onPairedRow isPaired: Bool) -> Bool {
+        self != .pair || !isPaired
+    }
+
     var systemImage: String {
         switch self {
         case .edit: return "pencil"
