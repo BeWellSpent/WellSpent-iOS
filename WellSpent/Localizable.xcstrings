@@ -3560,6 +3560,54 @@
         }
       }
     },
+    "Pair this payment" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pair this payment"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emparejar este pago"
+          }
+        }
+      }
+    },
+    "Search by name, account or person" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by name, account or person"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar por nombre, cuenta o persona"
+          }
+        }
+      }
+    },
+    "Same amount" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same amount"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mismo monto"
+          }
+        }
+      }
+    },
     "Confirm Match" : {
       "localizations" : {
         "en" : {

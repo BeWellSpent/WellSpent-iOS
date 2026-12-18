@@ -324,6 +324,8 @@ struct TransactionsListView: View {
                 budgetProfileID: budgetProfileID,
                 currencyCode: currencyCode,
                 localeIdentifier: localeIdentifier,
+                paymentMethods: viewModel.paymentMethods,
+                people: viewModel.people,
                 authenticatedRESTClient: authenticatedRESTClient
             ) {
                 Task { await reviewViewModel?.load() }

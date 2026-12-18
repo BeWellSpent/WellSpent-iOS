@@ -636,6 +636,11 @@
       "changeType": "fixed",
       "summaryEn": "A transaction that is already paired to a bill no longer offers Pair in its swipe and hold menu, so it cannot be paired a second time by accident. Use Unmark Paid to undo a pairing.",
       "summaryEs": "Una transacción que ya está emparejada con un gasto ya no ofrece Emparejar en su deslizamiento ni en su menú de mantener pulsado, para no emparejarla por error una segunda vez. Usa Desmarcar pagado para deshacer un emparejamiento."
+    },
+    {
+      "changeType": "changed",
+      "summaryEn": "The Pair window now shows each bill's account and owner, so bills with the same name are easy to tell apart, and flags the ones with the same amount.",
+      "summaryEs": "La ventana de Emparejar ahora muestra la cuenta y el dueño de cada cuenta por pagar, así es fácil distinguir las que tienen el mismo nombre, y marca las del mismo monto."
     }
   ]
 }
