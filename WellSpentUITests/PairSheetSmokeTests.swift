@@ -42,4 +42,39 @@ final class PairSheetSmokeTests: XCTestCase {
         app.buttons["sheetCancelButton"].tap()
         deleteCurrentBudget(app)
     }
+
+    /// The Match sheet names the bill being matched and keeps Match off until a selection totals it.
+    @MainActor
+    func testMatchSheetShowsTheBillAndGatesMatch() throws {
+        let app = XCUIApplication()
+        try signInToEmptyAccount(app)
+        createBudget(app, name: "UITest MatchSheet \(Int(Date().timeIntervalSince1970))", paymentMethodName: "UITest Card")
+
+        app.tabBars.buttons["Home"].tap()
+        XCTAssertTrue(app.segmentedControls["overviewSubTabPicker"].waitForExistence(timeout: 10))
+        app.segmentedControls["overviewSubTabPicker"].buttons.element(boundBy: 1).tap()
+        app.buttons["addTransactionButton"].tap()
+        app.buttons["addFixedExpenseMenuItem"].tap()
+        let name = "UITest match sheet"
+        let nameField = app.textFields["fixedExpenseNameField"]
+        nameField.tap()
+        nameField.typeText(name)
+        let amountField = app.textFields["fixedExpenseAmountField"]
+        amountField.tap()
+        amountField.typeText("30")
+        app.buttons["fixedExpensePaymentMethodPicker"].tap()
+        app.buttons["fixedExpensePaymentMethodPicker_option_UITest Card"].tap()
+        app.buttons["saveFixedExpenseButton"].tap()
+
+        let row = app.staticTexts[name]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.press(forDuration: 1.2)
+        app.buttons["matchTransactions_\(name)"].tap()
+
+        XCTAssertTrue(app.descendants(matching: .any)["matchSourceCard"].waitForExistence(timeout: 10), "the sheet names the bill being matched")
+        XCTAssertFalse(app.buttons["confirmMatchTransactions"].isEnabled, "nothing selected yet")
+
+        app.buttons["sheetCancelButton"].tap()
+        deleteCurrentBudget(app)
+    }
 }

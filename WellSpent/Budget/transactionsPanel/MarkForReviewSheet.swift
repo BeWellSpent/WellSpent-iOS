@@ -94,7 +94,7 @@ struct MarkForReviewSheet: View {
                 Text(money(transaction.amount)).font(.headline).monospacedDigit()
             }
             Text(dayText(transaction)).font(.caption).foregroundStyle(.secondary)
-            ownerChips(from)
+            PairOwnerChips(owner: from)
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -174,20 +174,6 @@ struct MarkForReviewSheet: View {
     }
 
     @ViewBuilder
-    private func ownerChips(_ o: PairCandidate.Owner) -> some View {
-        HStack(spacing: 12) {
-            if let account = o.accountName {
-                Label { Text(account) } icon: { ColorDotView(hex: o.accountColor, diameter: 8) }
-            }
-            if let person = o.personName {
-                Label { Text(person) } icon: { ColorDotView(hex: o.personColor, diameter: 8) }
-            }
-        }
-        .font(.caption)
-        .foregroundStyle(.secondary)
-    }
-
-    @ViewBuilder
     private func candidateRow(_ candidate: Wellspent_V1_Transaction, dimmed: Bool = false) -> some View {
         let isSelected = selectedID == candidate.id
         Button {
@@ -209,7 +195,7 @@ struct MarkForReviewSheet: View {
                         }
                     }
                     Text("Due \(dayText(candidate))").font(.caption).foregroundStyle(.secondary)
-                    ownerChips(owner(of: candidate))
+                    PairOwnerChips(owner: owner(of: candidate))
                 }
                 Spacer()
                 Text(money(candidate.plannedAmount)).fontWeight(.semibold).monospacedDigit().foregroundStyle(.primary)

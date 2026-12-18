@@ -639,8 +639,8 @@
     },
     {
       "changeType": "changed",
-      "summaryEn": "The Pair window now shows each bill's account and owner, so bills with the same name are easy to tell apart, and flags the ones with the same amount.",
-      "summaryEs": "La ventana de Emparejar ahora muestra la cuenta y el dueño de cada cuenta por pagar, así es fácil distinguir las que tienen el mismo nombre, y marca las del mismo monto."
+      "summaryEn": "The Pair and Match Transactions windows now show each bill's and transaction's account and owner, so ones with the same name are easy to tell apart. Pair also flags bills with the same amount, and Match shows how close your selection is to the total.",
+      "summaryEs": "Las ventanas de Emparejar y Asociar transacciones ahora muestran la cuenta y el dueño de cada cuenta y transacción, así es fácil distinguir las que tienen el mismo nombre. Emparejar también marca las del mismo monto y Asociar muestra qué tan cerca está tu selección del total."
     }
   ]
 }

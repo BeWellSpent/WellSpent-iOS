@@ -1,4 +1,6 @@
+import Foundation
 import Observation
+import os
 import WellSpentAPI
 import WellSpentREST
 
@@ -11,6 +13,8 @@ final class MatchTransactionsViewModel {
     private(set) var variableTransactions: [Wellspent_V1_Transaction] = []
     private(set) var errorMessage: String?
     var selectedIDs: Set<String> = []
+
+    private static let logger = AppLogger.logger("MatchTransactions")
 
     let budgetPeriodID: String
     let budgetProfileID: String
@@ -49,11 +53,13 @@ final class MatchTransactionsViewModel {
                 transactionType: BudgetRESTMapping.restExpenseType(from: TransactionsViewModel.variableTypeID)
             )))
             guard case .ok(let ok) = output, let body = try? ok.body.json else {
+                Self.logger.error("match candidates load failed period=\(self.budgetPeriodID, privacy: .public)")
                 errorMessage = "Couldn't load transactions."
                 return
             }
             variableTransactions = body.transactions.map(BudgetRESTMapping.transaction(from:))
         } catch {
+            Self.logger.error("match candidates load threw period=\(self.budgetPeriodID, privacy: .public) error=\(error.localizedDescription, privacy: .public)")
             errorMessage = RESTNetworkError.connectivityMessage(for: error) ?? "Couldn't load transactions."
         }
     }
@@ -75,10 +81,12 @@ final class MatchTransactionsViewModel {
                     path: .init(id: transactionID),
                     body: .json(.init(matchedTransactionId: matchedTransaction.id, budgetProfileId: budgetProfileID))
                 )) else {
+                    Self.logger.error("match rejected tx=\(transactionID, privacy: .public) bill=\(matchedTransaction.id, privacy: .public)")
                     errorMessage = fallback
                     return false
                 }
             } catch {
+                Self.logger.error("match threw tx=\(transactionID, privacy: .public) bill=\(matchedTransaction.id, privacy: .public) error=\(error.localizedDescription, privacy: .public)")
                 errorMessage = RESTNetworkError.connectivityMessage(for: error) ?? fallback
                 return false
             }
