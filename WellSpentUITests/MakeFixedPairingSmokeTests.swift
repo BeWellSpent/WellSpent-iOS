@@ -45,6 +45,12 @@ final class MakeFixedPairingSmokeTests: XCTestCase {
         row.tap()
         XCTAssertFalse(linked.waitForExistence(timeout: 2))
 
+        // A paired row can only be unpaired: Pair is gone from its hold menu.
+        row.press(forDuration: 1.2)
+        XCTAssertTrue(app.buttons["unmarkPaid_\(name)"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["flagForReview_\(name)"].exists, "a paired row does not offer Pair")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap()
+
         deleteCurrentBudget(app)
     }
 

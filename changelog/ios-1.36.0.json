@@ -631,6 +631,11 @@
       "changeType": "added",
       "summaryEn": "When a newer version of WellSpent is required, the app now shows an Update screen first and nothing else, with a button to the App Store or TestFlight, instead of letting an outdated build keep running.",
       "summaryEs": "Cuando se requiere una versión más nueva de WellSpent, la app ahora muestra primero una pantalla de actualización y nada más, con un botón a la App Store o TestFlight, en vez de dejar que una versión antigua siga funcionando."
+    },
+    {
+      "changeType": "fixed",
+      "summaryEn": "A transaction that is already paired to a bill no longer offers Pair in its swipe and hold menu, so it cannot be paired a second time by accident. Use Unmark Paid to undo a pairing.",
+      "summaryEs": "Una transacción que ya está emparejada con un gasto ya no ofrece Emparejar en su deslizamiento ni en su menú de mantener pulsado, para no emparejarla por error una segunda vez. Usa Desmarcar pagado para deshacer un emparejamiento."
     }
   ]
 }
