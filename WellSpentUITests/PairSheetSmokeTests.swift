@@ -43,7 +43,7 @@ final class PairSheetSmokeTests: XCTestCase {
         deleteCurrentBudget(app)
     }
 
-    /// The Match sheet names the bill being matched and keeps Match off until a selection totals it.
+    /// The Match sheet names the bill being matched and keeps Match off until something is selected, then allows a selection under or over the plan.
     @MainActor
     func testMatchSheetShowsTheBillAndGatesMatch() throws {
         let app = XCUIApplication()
@@ -53,6 +53,20 @@ final class PairSheetSmokeTests: XCTestCase {
         app.tabBars.buttons["Home"].tap()
         XCTAssertTrue(app.segmentedControls["overviewSubTabPicker"].waitForExistence(timeout: 10))
         app.segmentedControls["overviewSubTabPicker"].buttons.element(boundBy: 1).tap()
+        app.buttons["addTransactionButton"].tap()
+        app.buttons["addVariableTransactionMenuItem"].tap()
+        let variableName = "UITest match pick"
+        let variableField = app.textFields["transactionNameField"]
+        variableField.tap()
+        variableField.typeText(variableName)
+        let variableAmount = app.textFields["transactionAmountField"]
+        variableAmount.tap()
+        variableAmount.typeText("12")
+        app.buttons["transactionPaymentMethodPicker"].tap()
+        app.buttons["transactionPaymentMethodPicker_option_UITest Card"].tap()
+        app.buttons["saveTransactionButton"].tap()
+        XCTAssertTrue(app.staticTexts[variableName].waitForExistence(timeout: 10))
+
         app.buttons["addTransactionButton"].tap()
         app.buttons["addFixedExpenseMenuItem"].tap()
         let name = "UITest match sheet"
@@ -73,6 +87,11 @@ final class PairSheetSmokeTests: XCTestCase {
 
         XCTAssertTrue(app.descendants(matching: .any)["matchSourceCard"].waitForExistence(timeout: 10), "the sheet names the bill being matched")
         XCTAssertFalse(app.buttons["confirmMatchTransactions"].isEnabled, "nothing selected yet")
+
+        // A selection below the bill's amount can still be matched; the sheet says what it will be paid at.
+        app.buttons["matchTransactionsCandidate_\(variableName)"].tap()
+        XCTAssertTrue(app.buttons["confirmMatchTransactions"].isEnabled, "any selection can be matched, under or over the plan")
+        XCTAssertTrue(app.staticTexts["matchPaidAtNote"].waitForExistence(timeout: 5))
 
         app.buttons["sheetCancelButton"].tap()
         deleteCurrentBudget(app)

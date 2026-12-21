@@ -117,22 +117,28 @@ struct MatchTransactionsSheet: View {
     }
 
     private func footer(viewModel: MatchTransactionsViewModel) -> some View {
-        let matches = viewModel.matchesExactly(matchedTransaction)
+        let gap = viewModel.planGap(for: matchedTransaction)
         let total = viewModel.selectedTotal
         let totalText = MoneyFormatting.format(units: total.units, nanos: total.nanos, currencyCode: currencyCode, localeIdentifier: localeIdentifier)
         return VStack(spacing: 8) {
-            if !viewModel.selectedIDs.isEmpty {
+            if let gap {
                 HStack {
                     Text("Selected \(totalText) (\(viewModel.selectedIDs.count))")
                         .fontWeight(.semibold)
-                        .foregroundStyle(matches ? Color.green : Color.primary)
+                        .foregroundStyle(gap == .exact ? Color.green : Color.primary)
                     Spacer()
-                    Text("of \(money(matchedTransaction.plannedAmount))").foregroundStyle(.secondary)
+                    gapText(gap)
                 }
                 .font(.footnote)
                 ProgressView(value: progress(viewModel))
-                    .tint(matches ? .green : .accentColor)
+                    .tint(gapColor(gap))
                     .accessibilityIdentifier("matchProgress")
+                if gap != .exact {
+                    Text("The bill is marked paid at \(totalText).")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityIdentifier("matchPaidAtNote")
+                }
             }
             Button {
                 Task {
@@ -153,11 +159,33 @@ struct MatchTransactionsSheet: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            .disabled(!matches || viewModel.isSubmitting)
+            .disabled(gap == nil || viewModel.isSubmitting)
             .accessibilityIdentifier("confirmMatchTransactions")
         }
         .padding()
         .background(Color(.systemGroupedBackground))
+    }
+
+    @ViewBuilder
+    private func gapText(_ gap: MatchTransactionsViewModel.PlanGap) -> some View {
+        switch gap {
+        case .exact:
+            Text("of \(money(matchedTransaction.plannedAmount))").foregroundStyle(.secondary)
+        case .under(let amount):
+            Text("\(money(.with { $0.units = amount.units; $0.nanos = amount.nanos })) under")
+                .fontWeight(.semibold).foregroundStyle(gapColor(gap))
+        case .over(let amount):
+            Text("\(money(.with { $0.units = amount.units; $0.nanos = amount.nanos })) over")
+                .fontWeight(.semibold).foregroundStyle(gapColor(gap))
+        }
+    }
+
+    private func gapColor(_ gap: MatchTransactionsViewModel.PlanGap) -> Color {
+        switch gap {
+        case .exact: return .green
+        case .under: return .orange
+        case .over: return .accentColor
+        }
     }
 
     @ViewBuilder

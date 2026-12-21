@@ -34,7 +34,33 @@ final class MatchTransactionsViewModel {
         return TransactionAmountFormatting.sum(amounts)
     }
 
-    /// Confirming only makes sense once the selection sums to the full amount.
+    /// How the selection compares with the bill's plan. Any non-empty selection can be matched: a bill may be paid for less or more.
+    enum PlanGap: Equatable {
+        case exact
+        case under((units: Int64, nanos: Int32))
+        case over((units: Int64, nanos: Int32))
+
+        static func == (a: PlanGap, b: PlanGap) -> Bool {
+            switch (a, b) {
+            case (.exact, .exact): return true
+            case let (.under(x), .under(y)), let (.over(x), .over(y)): return x == y
+            default: return false
+            }
+        }
+    }
+
+    /// Nil with nothing selected.
+    func planGap(for matchedTransaction: Wellspent_V1_Transaction) -> PlanGap? {
+        guard !selectedIDs.isEmpty else { return nil }
+        let total = selectedTotal
+        let planned = matchedTransaction.plannedAmount
+        let diff = (total.units - planned.units) * 1_000_000_000 + Int64(total.nanos - planned.nanos)
+        guard diff != 0 else { return .exact }
+        let magnitude = abs(diff)
+        let amount = (units: magnitude / 1_000_000_000, nanos: Int32(magnitude % 1_000_000_000))
+        return diff < 0 ? .under(amount) : .over(amount)
+    }
+
     func matchesExactly(_ matchedTransaction: Wellspent_V1_Transaction) -> Bool {
         guard !selectedIDs.isEmpty else { return false }
         let total = selectedTotal
