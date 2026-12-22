@@ -51,6 +51,17 @@ struct LoginView: View {
                         .accessibilityIdentifier("passwordField")
                 }
 
+                NavigationLink {
+                    ForgotPasswordView(publicRESTClient: session.publicRESTClient, email: viewModel.email)
+                } label: {
+                    Text("Forgot password?")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .trailing)
+                }
+                .padding(.top, -14)
+                .padding(.bottom, -8)
+                .accessibilityIdentifier("forgotPasswordLink")
+
                 Toggle(isOn: $viewModel.rememberMe) {
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Keep me signed in")
