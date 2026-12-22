@@ -233,7 +233,6 @@ struct BudgetMenuSheet: View {
             NavigationLink {
                 SavingsListView(
                     budgetProfileID: viewModel.profile.id,
-                    periodStartDate: viewModel.currentPeriod?.startDate.dateOnly,
                     authenticatedRESTClient: client,
                     currencyCode: currencyCode,
                     localeIdentifier: localeIdentifier,

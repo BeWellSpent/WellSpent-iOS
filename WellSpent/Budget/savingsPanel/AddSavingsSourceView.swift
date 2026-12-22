@@ -5,24 +5,24 @@ import WellSpentREST
 struct AddSavingsSourceView: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable private var viewModel: AddSavingsSourceViewModel
-    private let paymentMethods: [Wellspent_V1_PaymentMethod]
+    private let people: [Wellspent_V1_BudgetPerson]
     private let onDone: (Wellspent_V1_SavingsSource) -> Void
 
     init(
         budgetProfileID: String,
         currencyCode: String,
-        periodStartDate: Date?,
-        paymentMethods: [Wellspent_V1_PaymentMethod],
+        people: [Wellspent_V1_BudgetPerson],
+        defaultPersonID: Int64,
         restClient: WellSpentREST.Client,
         onDone: @escaping (Wellspent_V1_SavingsSource) -> Void
     ) {
         _viewModel = Bindable(wrappedValue: AddSavingsSourceViewModel(
             budgetProfileID: budgetProfileID,
             currencyCode: currencyCode,
-            periodStartDate: periodStartDate,
+            defaultPersonID: defaultPersonID,
             restClient: restClient
         ))
-        self.paymentMethods = paymentMethods
+        self.people = people
         self.onDone = onDone
     }
 
@@ -37,18 +37,13 @@ struct AddSavingsSourceView: View {
                         .accessibilityIdentifier("addSavingsAmountField")
 
                     ColorDotPickerField(
-                        title: "Payment Method",
-                        selection: $viewModel.paymentMethodID,
-                        options: paymentMethods.map {
-                            ColorDotOption(id: $0.id, name: $0.alias.isEmpty ? $0.name : $0.alias, hex: $0.color)
-                        },
-                        noneOption: (id: "", label: "None"),
-                        accessibilityIdentifier: "addSavingsPaymentMethodPicker"
+                        title: "Who is saving",
+                        selection: $viewModel.budgetPersonID,
+                        options: people.map { ColorDotOption(id: $0.id, name: $0.userName, hex: $0.color) },
+                        accessibilityIdentifier: "addSavingsPersonPicker"
                     )
-                }
-
-                Section {
-                    SavingsPaymentDaysGrid(selectedDays: $viewModel.paymentDays, daysInMonth: viewModel.daysInMonth)
+                } footer: {
+                    Text("Sets the amount in your plan. No transaction is created: whatever you transfer to savings, in as many parts as you like, counts as saved.")
                 }
 
                 if let errorMessage = viewModel.errorMessage {
@@ -88,8 +83,8 @@ struct AddSavingsSourceView: View {
     AddSavingsSourceView(
         budgetProfileID: "preview-budget",
         currencyCode: "USD",
-        periodStartDate: nil,
-        paymentMethods: [.with { $0.id = "pm-1"; $0.name = "Chase Checking" }],
+        people: [.with { $0.id = 1; $0.userName = "Alex" }],
+        defaultPersonID: 1,
         restClient: RESTClient.makePublicClient(baseURL: "http://localhost:1")
     ) { _ in }
 }

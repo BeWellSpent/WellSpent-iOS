@@ -3720,6 +3720,54 @@
         }
       }
     },
+    "Who is saving" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who is saving"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quién ahorra"
+          }
+        }
+      }
+    },
+    "No one" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No one"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie"
+          }
+        }
+      }
+    },
+    "Sets the amount in your plan. No transaction is created: whatever you transfer to savings, in as many parts as you like, counts as saved." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets the amount in your plan. No transaction is created: whatever you transfer to savings, in as many parts as you like, counts as saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Define el monto en tu plan. No se crea ninguna transacción: lo que transfieras a ahorros, en cuantas partes quieras, cuenta como ahorrado."
+          }
+        }
+      }
+    },
     "Confirm Match" : {
       "localizations" : {
         "en" : {

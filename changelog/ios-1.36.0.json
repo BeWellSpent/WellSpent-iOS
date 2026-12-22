@@ -646,6 +646,11 @@
       "changeType": "fixed",
       "summaryEn": "Matching transactions to a fixed bill no longer needs them to add up to the planned amount: you can match less or more, such as saving less or more than planned, and the bill is marked paid at what you matched.",
       "summaryEs": "Asociar transacciones a una cuenta fija ya no exige que sumen el monto planeado: puedes asociar menos o más, por ejemplo ahorrar menos o más de lo planeado, y la cuenta se marca como pagada por lo que asociaste."
+    },
+    {
+      "changeType": "changed",
+      "summaryEn": "Adding savings now only sets the planned amount for a person. No transaction is created: whatever you transfer, in as many parts as you like, counts as saved.",
+      "summaryEs": "Agregar ahorros ahora solo define el monto planeado para una persona. No se crea ninguna transacción: lo que transfieras, en cuantas partes quieras, cuenta como ahorrado."
     }
   ]
 }

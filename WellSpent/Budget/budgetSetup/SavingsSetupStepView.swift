@@ -4,15 +4,14 @@ import WellSpentREST
 
 /// The wizard's final step: recurring savings.
 ///
-/// Comes after Payment methods, not at the end for its own sake — a savings
-/// source spends from a payment method, so there is nothing to pick from until
-/// that step has run. Reuses `AddSavingsSourceViewModel` unchanged, with a
-/// fresh instance after each add so the form resets, the same pattern
-/// `PaymentMethodsSetupStepView` established.
+/// A savings source only plans an amount for a person; it creates no
+/// transaction. Reuses `AddSavingsSourceViewModel` with a fresh instance after
+/// each add so the form resets, the same pattern `PaymentMethodsSetupStepView`
+/// established.
 struct SavingsSetupStepView: View {
     let budgetProfileID: String
     let currencyCode: String
-    let paymentMethods: [Wellspent_V1_PaymentMethod]
+    let people: [Wellspent_V1_BudgetPerson]
     let restClient: WellSpentREST.Client
     let onFinish: () -> Void
 
@@ -22,21 +21,19 @@ struct SavingsSetupStepView: View {
     init(
         budgetProfileID: String,
         currencyCode: String,
-        paymentMethods: [Wellspent_V1_PaymentMethod],
+        people: [Wellspent_V1_BudgetPerson],
         restClient: WellSpentREST.Client,
         onFinish: @escaping () -> Void
     ) {
         self.budgetProfileID = budgetProfileID
         self.currencyCode = currencyCode
-        self.paymentMethods = paymentMethods
+        self.people = people
         self.restClient = restClient
         self.onFinish = onFinish
         _viewModel = State(initialValue: AddSavingsSourceViewModel(
             budgetProfileID: budgetProfileID,
             currencyCode: currencyCode,
-            // No period to anchor to yet — a brand-new budget's first period
-            // starts today, which is what the view model falls back to.
-            periodStartDate: nil,
+            defaultPersonID: people.first?.id ?? 0,
             restClient: restClient
         ))
     }
@@ -53,22 +50,13 @@ struct SavingsSetupStepView: View {
                             .frame(width: 28, height: 28)
                             .background(Color.green.opacity(0.12), in: Circle())
                             .accessibilityHidden(true)
-                        SetupRowText(title: source.name, detail: "")
+                        SetupRowText(title: source.name, detail: people.first { $0.id == source.budgetPersonID }?.userName ?? "")
                     }
                 }
             }
 
             HomeSectionHeader(title: Text("Add savings"))
-            // Without a payment method there is nothing to save from; saying so beats a dead Add button.
-            if paymentMethods.isEmpty {
-                HomeCard {
-                    Text("Add a payment method first — savings come out of one.")
-                        .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("setupSavingsNeedsPaymentMethod")
-                }
-            } else {
-                addForm
-            }
+            addForm
 
             if let errorMessage = viewModel.errorMessage {
                 InlineErrorBanner(message: errorMessage)
@@ -97,16 +85,11 @@ struct SavingsSetupStepView: View {
                 }
 
                 ColorDotPickerField(
-                    title: "Comes out of",
-                    selection: $viewModel.paymentMethodID,
-                    options: paymentMethods.map {
-                        ColorDotOption(id: $0.id, name: $0.alias.isEmpty ? $0.name : $0.alias, hex: $0.color)
-                    },
-                    noneOption: (id: "", label: "None"),
-                    accessibilityIdentifier: "setupSavingsPaymentMethodPicker"
+                    title: "Who is saving",
+                    selection: $viewModel.budgetPersonID,
+                    options: people.map { ColorDotOption(id: $0.id, name: $0.userName, hex: $0.color) },
+                    accessibilityIdentifier: "setupSavingsPersonPicker"
                 )
-
-                SavingsPaymentDaysGrid(selectedDays: $viewModel.paymentDays, daysInMonth: viewModel.daysInMonth)
 
                 SetupAddButton(title: Text("Add savings"), isWorking: viewModel.isSubmitting) {
                     Task {
@@ -115,7 +98,7 @@ struct SavingsSetupStepView: View {
                             viewModel = AddSavingsSourceViewModel(
                                 budgetProfileID: budgetProfileID,
                                 currencyCode: currencyCode,
-                                periodStartDate: nil,
+                                defaultPersonID: people.first?.id ?? 0,
                                 restClient: restClient
                             )
                         }
@@ -133,7 +116,7 @@ struct SavingsSetupStepView: View {
         SavingsSetupStepView(
             budgetProfileID: "preview",
             currencyCode: "USD",
-            paymentMethods: [.with { $0.id = "pm"; $0.name = "Checking" }],
+            people: [.with { $0.id = 1; $0.userName = "Alex" }],
             restClient: RESTClient.makePublicClient(baseURL: "http://localhost:1")
         ) {}
     }
