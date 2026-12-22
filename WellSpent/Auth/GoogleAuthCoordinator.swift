@@ -62,11 +62,27 @@ final class GoogleAuthCoordinator: NSObject {
         errorMessage = nil
         defer { isSigningIn = false }
 
+        guard let code = await obtainCode(session: sessionStore) else { return }
+        await exchangeCode(code: code, session: sessionStore)
+    }
+
+    /// Runs Google's sign-in again and returns the one-time code without starting a session, to confirm a
+    /// sensitive action such as deleting the account. Nil when cancelled or failed (`errorMessage` is set on failure).
+    func freshAuthorizationCode(session sessionStore: SessionStore) async -> String? {
+        guard !isSigningIn else { return nil }
+        isSigningIn = true
+        errorMessage = nil
+        defer { isSigningIn = false }
+
+        return await obtainCode(session: sessionStore)
+    }
+
+    private func obtainCode(session sessionStore: SessionStore) async -> String? {
         let state = UUID().uuidString
-        guard let urlString = await fetchGoogleAuthURL(session: sessionStore, state: state) else { return }
+        guard let urlString = await fetchGoogleAuthURL(session: sessionStore, state: state) else { return nil }
         guard let authURL = URL(string: urlString) else {
             errorMessage = "Couldn't start Google sign-in."
-            return
+            return nil
         }
 
         let callbackURL: URL
@@ -74,25 +90,22 @@ final class GoogleAuthCoordinator: NSObject {
             callbackURL = try await authenticate(url: authURL)
         } catch let authError as ASWebAuthenticationSessionError where authError.code == .canceledLogin {
             // User dismissed the sheet — not worth surfacing as an error.
-            return
+            return nil
         } catch let urlError as URLError where urlError.code == .cannotConnectToHost {
             errorMessage = "Couldn't start Google sign-in — check the app's associated domain configuration."
-            return
+            return nil
         } catch {
             errorMessage = error.localizedDescription
-            return
+            return nil
         }
 
-        let code: String
         switch Self.extractCode(from: callbackURL, expectedState: state) {
-        case .success(let extracted):
-            code = extracted
+        case .success(let code):
+            return code
         case .failure(let message):
             errorMessage = message
-            return
+            return nil
         }
-
-        await exchangeCode(code: code, session: sessionStore)
     }
 
     /// `state` has no counterpart in `GoogleExchangeRequest` — the CSRF check already happened client-side.

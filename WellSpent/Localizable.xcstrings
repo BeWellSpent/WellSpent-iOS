@@ -1,6 +1,134 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Delete your account" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete your account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar tu cuenta"
+          }
+        }
+      }
+    },
+    "Confirm it's you" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm it's you"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirma que eres tú"
+          }
+        }
+      }
+    },
+    "You signed up with Apple, so there is no password. Sign in with Apple once more and the account is deleted." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You signed up with Apple, so there is no password. Sign in with Apple once more and the account is deleted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te registraste con Apple, así que no hay contraseña. Inicia sesión con Apple una vez más y la cuenta se elimina."
+          }
+        }
+      }
+    },
+    "You signed up with Google, so there is no password. Sign in with Google once more and the account is deleted." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You signed up with Google, so there is no password. Sign in with Google once more and the account is deleted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te registraste con Google, así que no hay contraseña. Inicia sesión con Google una vez más y la cuenta se elimina."
+          }
+        }
+      }
+    },
+    "We ask so nobody else holding your phone, or a copy of your session, can delete it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We ask so nobody else holding your phone, or a copy of your session, can delete it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo pedimos para que nadie más con tu teléfono, o una copia de tu sesión, pueda eliminarla."
+          }
+        }
+      }
+    },
+    "Couldn't delete your account." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't delete your account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo eliminar tu cuenta."
+          }
+        }
+      }
+    },
+    "Too many attempts. Try again in a few minutes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many attempts. Try again in a few minutes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados intentos. Inténtalo de nuevo en unos minutos."
+          }
+        }
+      }
+    },
+    "Confirms it's you before the address changes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirms it's you before the address changes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirma que eres tú antes de cambiar la dirección."
+          }
+        }
+      }
+    },
     "Pays %@" : {
       "comment" : "Payments tab: the bill this card payment settled.",
       "localizations" : {

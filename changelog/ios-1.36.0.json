@@ -651,6 +651,11 @@
       "changeType": "changed",
       "summaryEn": "Adding savings now only sets the planned amount for a person. No transaction is created: whatever you transfer, in as many parts as you like, counts as saved.",
       "summaryEs": "Agregar ahorros ahora solo define el monto planeado para una persona. No se crea ninguna transacción: lo que transfieras, en cuantas partes quieras, cuenta como ahorrado."
+    },
+    {
+      "changeType": "changed",
+      "summaryEn": "Deleting your account now asks for your password, or a fresh sign-in with Apple or Google, so nobody else can delete it. Correcting your email address on the verification screen also asks for your password.",
+      "summaryEs": "Eliminar tu cuenta ahora pide tu contraseña, o un nuevo inicio de sesión con Apple o Google, para que nadie más pueda eliminarla. Corregir tu correo en la pantalla de verificación también pide tu contraseña."
     }
   ]
 }

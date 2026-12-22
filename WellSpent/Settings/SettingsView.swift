@@ -46,17 +46,8 @@ struct SettingsView: View {
         .refreshable {
             await viewModel.load()
         }
-        .alert("Delete your account?", isPresented: $isDeleteConfirmationPresented) {
-            Button("Cancel", role: .cancel) {}
-            Button("Delete Account", role: .destructive) {
-                Task {
-                    if await viewModel.deleteAccount() {
-                        session.endSession()
-                    }
-                }
-            }
-        } message: {
-            Text("This will immediately deactivate your account. You will be signed out and will not be able to log back in. Contact support within 30 days if you want to recover it.")
+        .sheet(isPresented: $isDeleteConfirmationPresented) {
+            DeleteAccountSheet(viewModel: viewModel) { session.endSession() }
         }
     }
 
