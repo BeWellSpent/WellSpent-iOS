@@ -641,6 +641,11 @@
       "changeType": "changed",
       "summaryEn": "The Pair and Match Transactions windows now show each bill's and transaction's account and owner, so ones with the same name are easy to tell apart. Pair also flags bills with the same amount, and Match shows how close your selection is to the total.",
       "summaryEs": "Las ventanas de Emparejar y Asociar transacciones ahora muestran la cuenta y el dueño de cada cuenta y transacción, así es fácil distinguir las que tienen el mismo nombre. Emparejar también marca las del mismo monto y Asociar muestra qué tan cerca está tu selección del total."
+    },
+    {
+      "changeType": "fixed",
+      "summaryEn": "Matching transactions to a fixed bill no longer needs them to add up to the planned amount: you can match less or more, such as saving less or more than planned, and the bill is marked paid at what you matched.",
+      "summaryEs": "Asociar transacciones a una cuenta fija ya no exige que sumen el monto planeado: puedes asociar menos o más, por ejemplo ahorrar menos o más de lo planeado, y la cuenta se marca como pagada por lo que asociaste."
     }
   ]
 }

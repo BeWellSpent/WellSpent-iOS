@@ -56,4 +56,42 @@ struct MatchTransactionsViewModelTests {
         viewModel.setStateForTesting(variableTransactions: [tx(id: "a", units: 120)], selectedIDs: ["a"])
         #expect(!viewModel.matchesExactly(fixedTx(units: 100)))
     }
+
+    @Test("planGap is nil with nothing selected, so Match stays off")
+    func gapNilWhenNothingSelected() {
+        let viewModel = makeViewModel()
+        viewModel.setStateForTesting(variableTransactions: [tx(id: "a", units: 100)], selectedIDs: [])
+        #expect(viewModel.planGap(for: fixedTx(units: 500)) == nil)
+    }
+
+    @Test("planGap reports how far under the plan the selection is")
+    func gapUnder() {
+        let viewModel = makeViewModel()
+        viewModel.setStateForTesting(variableTransactions: [tx(id: "a", units: 320)], selectedIDs: ["a"])
+        #expect(viewModel.planGap(for: fixedTx(units: 500)) == .under((units: 180, nanos: 0)))
+    }
+
+    @Test("planGap reports how far over the plan the selection is, down to the cent")
+    func gapOver() {
+        let viewModel = makeViewModel()
+        viewModel.setStateForTesting(
+            variableTransactions: [tx(id: "a", units: 320, nanos: 500_000_000), tx(id: "b", units: 300)],
+            selectedIDs: ["a", "b"]
+        )
+        #expect(viewModel.planGap(for: fixedTx(units: 500)) == .over((units: 120, nanos: 500_000_000)))
+    }
+
+    @Test("planGap borrows across the cents when the total has fewer than the plan")
+    func gapUnderAcrossCents() {
+        let viewModel = makeViewModel()
+        viewModel.setStateForTesting(variableTransactions: [tx(id: "a", units: 99, nanos: 250_000_000)], selectedIDs: ["a"])
+        #expect(viewModel.planGap(for: fixedTx(units: 100, nanos: 750_000_000)) == .under((units: 1, nanos: 500_000_000)))
+    }
+
+    @Test("planGap is exact when the selection equals the plan")
+    func gapExact() {
+        let viewModel = makeViewModel()
+        viewModel.setStateForTesting(variableTransactions: [tx(id: "a", units: 200), tx(id: "b", units: 300)], selectedIDs: ["a", "b"])
+        #expect(viewModel.planGap(for: fixedTx(units: 500)) == .exact)
+    }
 }
