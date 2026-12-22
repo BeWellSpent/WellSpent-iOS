@@ -68,7 +68,7 @@ struct BudgetSetupFlow: View {
                     SavingsSetupStepView(
                         budgetProfileID: viewModel.profile?.id ?? "",
                         currencyCode: currencyCode,
-                        paymentMethods: viewModel.paymentMethods,
+                        people: viewModel.people,
                         restClient: restClient,
                         onFinish: { dismiss() }
                     )

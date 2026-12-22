@@ -91,8 +91,7 @@ func finishBudgetSetup(_ app: XCUIApplication, paymentMethodName: String? = nil,
     skip(after: "setupIncomeNameField")
 
     XCTAssertTrue(
-        anchor("setupSavingsNameField").waitForExistence(timeout: 10)
-            || anchor("setupSavingsNeedsPaymentMethod").exists,
+        anchor("setupSavingsNameField").waitForExistence(timeout: 10),
         "expected the Savings step"
     )
     app.buttons["setupSkipButton"].tap()

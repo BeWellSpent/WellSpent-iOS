@@ -5,24 +5,22 @@ import WellSpentREST
 struct EditSavingsSourceView: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable private var viewModel: EditSavingsSourceViewModel
-    private let paymentMethods: [Wellspent_V1_PaymentMethod]
+    private let people: [Wellspent_V1_BudgetPerson]
     private let onDone: (Wellspent_V1_SavingsSource) -> Void
 
     init(
         source: Wellspent_V1_SavingsSource,
         currencyCode: String,
-        periodStartDate: Date?,
-        paymentMethods: [Wellspent_V1_PaymentMethod],
+        people: [Wellspent_V1_BudgetPerson],
         restClient: WellSpentREST.Client,
         onDone: @escaping (Wellspent_V1_SavingsSource) -> Void
     ) {
         _viewModel = Bindable(wrappedValue: EditSavingsSourceViewModel(
             source: source,
             currencyCode: currencyCode,
-            periodStartDate: periodStartDate,
             restClient: restClient
         ))
-        self.paymentMethods = paymentMethods
+        self.people = people
         self.onDone = onDone
     }
 
@@ -37,18 +35,14 @@ struct EditSavingsSourceView: View {
                         .accessibilityIdentifier("editSavingsAmountField")
 
                     ColorDotPickerField(
-                        title: "Payment Method",
-                        selection: $viewModel.paymentMethodID,
-                        options: paymentMethods.map {
-                            ColorDotOption(id: $0.id, name: $0.alias.isEmpty ? $0.name : $0.alias, hex: $0.color)
-                        },
-                        noneOption: (id: "", label: "No payment method"),
-                        accessibilityIdentifier: "editSavingsPaymentMethodPicker"
+                        title: "Who is saving",
+                        selection: $viewModel.budgetPersonID,
+                        options: people.map { ColorDotOption(id: $0.id, name: $0.userName, hex: $0.color) },
+                        noneOption: (id: Int64(0), label: "No one"),
+                        accessibilityIdentifier: "editSavingsPersonPicker"
                     )
-                }
-
-                Section {
-                    SavingsPaymentDaysGrid(selectedDays: $viewModel.paymentDays, daysInMonth: viewModel.daysInMonth)
+                } footer: {
+                    Text("Sets the amount in your plan. No transaction is created: whatever you transfer to savings, in as many parts as you like, counts as saved.")
                 }
 
                 if let errorMessage = viewModel.errorMessage {
@@ -90,11 +84,10 @@ struct EditSavingsSourceView: View {
             $0.id = 1
             $0.name = "Emergency Fund"
             $0.amount = .with { $0.units = 300; $0.currency = "USD" }
-            $0.paymentDays = [1]
+            $0.budgetPersonID = 1
         },
         currencyCode: "USD",
-        periodStartDate: nil,
-        paymentMethods: [.with { $0.id = "pm-1"; $0.name = "Chase Checking" }],
+        people: [.with { $0.id = 1; $0.userName = "Alex" }],
         restClient: RESTClient.makePublicClient(baseURL: "http://localhost:1")
     ) { _ in }
 }

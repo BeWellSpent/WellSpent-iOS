@@ -4,7 +4,6 @@ import WellSpentREST
 
 struct SavingsListView: View {
     let budgetProfileID: String
-    let periodStartDate: Date?
     let authenticatedRESTClient: WellSpentREST.Client
     let currencyCode: String
     let localeIdentifier: String
@@ -91,8 +90,9 @@ struct SavingsListView: View {
             AddSavingsSourceView(
                 budgetProfileID: budgetProfileID,
                 currencyCode: currencyCode,
-                periodStartDate: periodStartDate,
-                paymentMethods: viewModel.paymentMethods,
+                people: viewModel.people,
+                defaultPersonID: ChartPreference.myPerson(currentUserID: session.userID, people: viewModel.people)?.id
+                    ?? viewModel.people.first?.id ?? 0,
                 restClient: authenticatedRESTClient
             ) { source in
                 viewModel.addSource(source)
@@ -106,8 +106,7 @@ struct SavingsListView: View {
                 EditSavingsSourceView(
                     source: editingSource,
                     currencyCode: currencyCode,
-                    periodStartDate: periodStartDate,
-                    paymentMethods: viewModel.paymentMethods,
+                    people: viewModel.people,
                     restClient: authenticatedRESTClient
                 ) { updated in
                     viewModel.replaceSource(updated)
@@ -217,7 +216,6 @@ struct SavingsListView: View {
     NavigationStack {
         SavingsListView(
             budgetProfileID: "preview-budget",
-            periodStartDate: nil,
             authenticatedRESTClient: RESTClient.makePublicClient(baseURL: "http://localhost:1"),
             currencyCode: "USD",
             localeIdentifier: "en",

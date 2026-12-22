@@ -8,8 +8,8 @@ import WellSpentREST
 final class EditSavingsSourceViewModel {
     var name: String
     var amountText: String
-    var paymentMethodID: String
-    var paymentDays: [Int]
+    /// 0 keeps a legacy source unattributed.
+    var budgetPersonID: Int64
 
     private(set) var isSubmitting = false
     private(set) var errorMessage: String?
@@ -17,36 +17,22 @@ final class EditSavingsSourceViewModel {
     let sourceID: Int64
     let budgetProfileID: String
     let currencyCode: String
-    let periodStartDate: Date
 
     private let restClient: WellSpentREST.Client
-
-    /// Add requires exactly 1/2/4; Edit additionally allows 0 (no schedule
-    /// yet), matching web's `EditSavingsModal` `VALID_COUNTS`.
-    private static let validDayCounts: Set<Int> = [0, 1, 2, 4]
-
-    var daysInMonth: Int {
-        let calendar = Calendar.current
-        let range = calendar.range(of: .day, in: .month, for: periodStartDate) ?? 1..<32
-        return range.count
-    }
 
     var canSubmit: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty
             && MoneyInput.parseAmount(amountText) != nil
-            && Self.validDayCounts.contains(paymentDays.count)
             && !isSubmitting
     }
 
-    init(source: Wellspent_V1_SavingsSource, currencyCode: String, periodStartDate: Date?, restClient: WellSpentREST.Client) {
+    init(source: Wellspent_V1_SavingsSource, currencyCode: String, restClient: WellSpentREST.Client) {
         self.sourceID = source.id
         self.budgetProfileID = source.budgetProfileID
         self.currencyCode = currencyCode
-        self.periodStartDate = periodStartDate ?? Date()
         self.name = source.name
         self.amountText = MoneyInput.formatForEditing(units: source.amount.units, nanos: source.amount.nanos)
-        self.paymentMethodID = source.paymentMethodID
-        self.paymentDays = source.paymentDays.map { Int($0) }.sorted()
+        self.budgetPersonID = source.budgetPersonID
         self.restClient = restClient
     }
 
@@ -68,8 +54,7 @@ final class EditSavingsSourceViewModel {
                 body: .json(.init(
                     name: name,
                     amount: BudgetRESTMapping.restMoney(from: money),
-                    paymentMethodId: paymentMethodID,
-                    paymentDays: paymentDays
+                    budgetPersonId: budgetPersonID == 0 ? nil : budgetPersonID
                 ))
             ))
             guard case .ok(let ok) = output, let body = try? ok.body.json else {

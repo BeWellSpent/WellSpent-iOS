@@ -8,41 +8,27 @@ import WellSpentREST
 final class AddSavingsSourceViewModel {
     var name = ""
     var amountText = ""
-    var paymentMethodID = ""
-    var paymentDays: [Int] = []
+    /// 0 means nobody picked yet.
+    var budgetPersonID: Int64
 
     private(set) var isSubmitting = false
     private(set) var errorMessage: String?
 
     let budgetProfileID: String
     let currencyCode: String
-    /// Reference date for computing how many days are in the month shown in
-    /// the payment-days grid — the active period's start date, matching web's
-    /// `activePeriodStart` (falls back to today when unavailable).
-    let periodStartDate: Date
-
     private let restClient: WellSpentREST.Client
-
-    private static let validDayCounts: Set<Int> = [1, 2, 4]
-
-    var daysInMonth: Int {
-        let calendar = Calendar.current
-        let range = calendar.range(of: .day, in: .month, for: periodStartDate) ?? 1..<32
-        return range.count
-    }
 
     var canSubmit: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty
             && MoneyInput.parseAmount(amountText) != nil
-            && !paymentMethodID.isEmpty
-            && Self.validDayCounts.contains(paymentDays.count)
+            && budgetPersonID != 0
             && !isSubmitting
     }
 
-    init(budgetProfileID: String, currencyCode: String, periodStartDate: Date?, restClient: WellSpentREST.Client) {
+    init(budgetProfileID: String, currencyCode: String, defaultPersonID: Int64, restClient: WellSpentREST.Client) {
         self.budgetProfileID = budgetProfileID
         self.currencyCode = currencyCode
-        self.periodStartDate = periodStartDate ?? Date()
+        self.budgetPersonID = defaultPersonID
         self.restClient = restClient
     }
 
@@ -64,8 +50,7 @@ final class AddSavingsSourceViewModel {
                 body: .json(.init(
                     name: name,
                     amount: BudgetRESTMapping.restMoney(from: money),
-                    paymentMethodId: paymentMethodID,
-                    paymentDays: paymentDays
+                    budgetPersonId: budgetPersonID
                 ))
             ))
             guard case .ok(let ok) = output, let body = try? ok.body.json else {
