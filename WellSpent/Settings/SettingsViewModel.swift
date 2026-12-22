@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import WellSpentAPI
 import WellSpentREST
+import os
 
 @MainActor
 @Observable
@@ -37,6 +38,30 @@ final class SettingsViewModel {
     private(set) var profileErrorMessage: String?
     private(set) var passwordErrorMessage: String?
     private(set) var passwordChangeSucceeded = false
+    private(set) var deleteErrorMessage: String?
+    /// Until `load()` says otherwise, assume a password account: the most common case, and the sheet re-reads this when it opens.
+    private(set) var signIn = UserRESTMapping.SignInMethods(hasPassword: true, oauthProviders: [])
+
+    private static let logger = AppLogger.logger("Settings")
+
+    /// What proves the owner is at the keyboard before the account is deleted.
+    enum DeletionProof: Equatable {
+        case password(String)
+        case appleIdentityToken(String)
+        case googleCode(String)
+    }
+
+    enum DeletionMethod: Equatable { case password, apple, google }
+
+    /// A password when the account has one, otherwise the provider it signed up with (Apple first).
+    var deletionMethod: DeletionMethod {
+        Self.deletionMethod(for: signIn)
+    }
+
+    nonisolated static func deletionMethod(for signIn: UserRESTMapping.SignInMethods) -> DeletionMethod {
+        if signIn.hasPassword { return .password }
+        return signIn.oauthProviders.contains("apple") || !signIn.oauthProviders.contains("google") ? .apple : .google
+    }
 
     /// The country list is served on the REST transport, where it is
     /// cacheable — it is the same three rows for every caller on earth and
@@ -64,11 +89,14 @@ final class SettingsViewModel {
         isLoading = true
         defer { isLoading = false }
 
-        async let user = UserRESTMapping.currentUser(restClient: csharpAuthenticatedRESTClient)
+        async let account = UserRESTMapping.currentAccount(restClient: csharpAuthenticatedRESTClient)
         async let countriesResult = try? restClient.enabledCountries()
 
-        if let user = await user {
-            apply(user)
+        if let account = await account {
+            apply(account.user)
+            signIn = account.signIn
+        } else {
+            Self.logger.error("settings.load GetMe failed")
         }
         if let fetched = await countriesResult {
             countries = fetched.filter(\.isEnabled)
@@ -116,6 +144,7 @@ final class SettingsViewModel {
             }
             let user = UserRESTMapping.proto(from: body.user)
             apply(user)
+            signIn = UserRESTMapping.signInMethods(from: body.user)
             return user
         } catch {
             profileErrorMessage = RESTNetworkError.connectivityMessage(for: error) ?? "Couldn't save your profile."
@@ -150,20 +179,36 @@ final class SettingsViewModel {
         }
     }
 
-    func deleteAccount() async -> Bool {
+    func clearDeleteError() { deleteErrorMessage = nil }
+
+    func deleteAccount(proof: DeletionProof) async -> Bool {
         isDeleting = true
-        profileErrorMessage = nil
+        deleteErrorMessage = nil
         defer { isDeleting = false }
 
-        do {
-            guard case .ok = try await csharpAuthenticatedRESTClient.deleteMe(.init()) else {
-                profileErrorMessage = "Couldn't delete your account."
-                return false
-            }
-            return true
-        } catch {
-            profileErrorMessage = RESTNetworkError.connectivityMessage(for: error) ?? "Couldn't delete your account."
-            return false
+        let body: Components.Schemas.DeleteAccountRequest
+        switch proof {
+        case .password(let password): body = .init(currentPassword: password)
+        case .appleIdentityToken(let token): body = .init(appleIdentityToken: token)
+        case .googleCode(let code): body = .init(googleCode: code)
         }
+        let fallback = String(localized: "Couldn't delete your account.", locale: AppLanguageStore.currentLocale)
+        do {
+            switch try await csharpAuthenticatedRESTClient.deleteMe(.init(body: .json(body))) {
+            case .ok:
+                return true
+            case .badRequest(let badRequest):
+                deleteErrorMessage = (try? badRequest.body.json.message) ?? fallback
+            case .tooManyRequests:
+                deleteErrorMessage = String(localized: "Too many attempts. Try again in a few minutes.", locale: AppLanguageStore.currentLocale)
+            default:
+                deleteErrorMessage = fallback
+            }
+            Self.logger.error("settings.deleteAccount rejected method=\(String(describing: self.deletionMethod), privacy: .public)")
+        } catch {
+            Self.logger.error("settings.deleteAccount REST failed: \(error.localizedDescription, privacy: .public)")
+            deleteErrorMessage = RESTNetworkError.connectivityMessage(for: error) ?? fallback
+        }
+        return false
     }
 }

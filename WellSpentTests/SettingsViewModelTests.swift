@@ -107,4 +107,20 @@ struct SettingsViewModelTests {
         #expect(!viewModel.canSubmitPassword)
     }
 
+    @Test("deletion asks for the password when the account has one")
+    func deletionWithPassword() {
+        let methods = UserRESTMapping.SignInMethods(hasPassword: true, oauthProviders: [])
+        #expect(SettingsViewModel.deletionMethod(for: methods) == .password)
+        // An account with a password and a linked provider still uses the password.
+        #expect(SettingsViewModel.deletionMethod(for: .init(hasPassword: true, oauthProviders: ["apple"])) == .password)
+    }
+
+    @Test("deletion without a password follows the linked provider")
+    func deletionWithoutPassword() {
+        #expect(SettingsViewModel.deletionMethod(for: .init(hasPassword: false, oauthProviders: ["google"])) == .google)
+        #expect(SettingsViewModel.deletionMethod(for: .init(hasPassword: false, oauthProviders: ["apple"])) == .apple)
+        #expect(SettingsViewModel.deletionMethod(for: .init(hasPassword: false, oauthProviders: ["apple", "google"])) == .apple)
+        // Nothing known yet: Apple, the provider most accounts without a password signed up with.
+        #expect(SettingsViewModel.deletionMethod(for: .init(hasPassword: false, oauthProviders: [])) == .apple)
+    }
 }

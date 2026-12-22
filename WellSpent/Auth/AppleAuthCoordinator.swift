@@ -56,6 +56,31 @@ final class AppleAuthCoordinator: NSObject {
         await submit(credential: credential, session: session)
     }
 
+    /// Shows the Apple sheet again and returns the fresh identity token, to confirm a sensitive action such as
+    /// deleting the account. Nil when cancelled or failed (`errorMessage` is set on failure).
+    func freshIdentityToken() async -> String? {
+        guard !isSigningIn else { return nil }
+        isSigningIn = true
+        errorMessage = nil
+        defer { isSigningIn = false }
+
+        do {
+            let credential = try await requestCredential()
+            guard let token = Self.string(from: credential.identityToken) else {
+                Self.logger.error("reauth credential carried no identity token")
+                errorMessage = Self.genericErrorMessage()
+                return nil
+            }
+            return token
+        } catch let authError as ASAuthorizationError where authError.code == .canceled {
+            return nil
+        } catch {
+            Self.logger.error("reauth authorization failed: \(error.localizedDescription, privacy: .public)")
+            errorMessage = Self.genericErrorMessage()
+            return nil
+        }
+    }
+
     private func requestCredential() async throws -> ASAuthorizationAppleIDCredential {
         try await withCheckedThrowingContinuation { continuation in
             let request = ASAuthorizationAppleIDProvider().createRequest()

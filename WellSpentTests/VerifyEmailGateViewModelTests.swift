@@ -58,8 +58,19 @@ struct VerifyEmailGateViewModelTests {
         viewModel.apply(makeUser(email: "typo@exmaple.com", verified: false))
 
         viewModel.newEmail = "correct@example.com"
+        viewModel.currentPassword = "hunter2"
 
         #expect(viewModel.canSubmitEmailChange)
+    }
+
+    @Test("canSubmitEmailChange needs the current password")
+    func needsThePassword() {
+        let viewModel = makeViewModel()
+        viewModel.apply(makeUser(email: "typo@exmaple.com", verified: false))
+
+        viewModel.newEmail = "correct@example.com"
+
+        #expect(!viewModel.canSubmitEmailChange)
     }
 
     // The backend rejects an unchanged address rather than succeeding
@@ -69,6 +80,7 @@ struct VerifyEmailGateViewModelTests {
     func blocksUnchangedAddress() {
         let viewModel = makeViewModel()
         viewModel.apply(makeUser(email: "same@example.com", verified: false))
+        viewModel.currentPassword = "hunter2"
 
         viewModel.newEmail = "same@example.com"
         #expect(!viewModel.canSubmitEmailChange)
@@ -81,6 +93,7 @@ struct VerifyEmailGateViewModelTests {
     func blocksMalformedAddress() {
         let viewModel = makeViewModel()
         viewModel.apply(makeUser(email: "typo@exmaple.com", verified: false))
+        viewModel.currentPassword = "hunter2"
 
         for candidate in ["", "   ", "not-an-email", "@example.com", "user@", "user@example", "a b@example.com"] {
             viewModel.newEmail = candidate

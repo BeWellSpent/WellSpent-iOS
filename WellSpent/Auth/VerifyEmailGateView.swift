@@ -23,6 +23,7 @@ final class VerifyEmailGateViewModel {
 
     private(set) var isChangingEmail = false
     var newEmail = ""
+    var currentPassword = ""
     private(set) var isSavingEmail = false
     private(set) var changeEmailErrorMessage: String?
 
@@ -52,6 +53,7 @@ final class VerifyEmailGateViewModel {
     var canSubmitEmailChange: Bool {
         VerifyEmailGateViewModel.isValidEmail(newEmail)
             && VerifyEmailGateViewModel.normalize(newEmail) != VerifyEmailGateViewModel.normalize(email)
+            && !currentPassword.isEmpty
             && !isSavingEmail
     }
 
@@ -110,12 +112,14 @@ final class VerifyEmailGateViewModel {
     func beginChangingEmail() {
         isChangingEmail = true
         newEmail = ""
+        currentPassword = ""
         changeEmailErrorMessage = nil
     }
 
     func cancelChangingEmail() {
         isChangingEmail = false
         newEmail = ""
+        currentPassword = ""
         changeEmailErrorMessage = nil
     }
 
@@ -129,7 +133,7 @@ final class VerifyEmailGateViewModel {
 
         let fallback = String(localized: "Couldn't change your email address. Try again.", locale: AppLanguageStore.currentLocale)
         do {
-            let output = try await authenticatedRESTClient.changeEmail(.init(body: .json(.init(newEmail: newEmail))))
+            let output = try await authenticatedRESTClient.changeEmail(.init(body: .json(.init(newEmail: newEmail, currentPassword: currentPassword))))
             switch output {
             case .ok(let ok):
                 guard let body = try? ok.body.json else { changeEmailErrorMessage = fallback; return }
@@ -137,6 +141,7 @@ final class VerifyEmailGateViewModel {
                 cooldownEndsAt = Date().addingTimeInterval(Self.resendCooldown)
                 isChangingEmail = false
                 newEmail = ""
+                currentPassword = ""
             case .badRequest(let badRequest):
                 changeEmailErrorMessage = (try? badRequest.body.json.message) ?? fallback
             case .conflict:
@@ -288,6 +293,12 @@ struct VerifyEmailGateView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .accessibilityIdentifier("verifyGateNewEmailField")
+        }
+
+        LabeledFieldBox(label: Text("Password"), footnote: Text("Confirms it's you before the address changes.")) {
+            SecureField("Password", text: $viewModel.currentPassword)
+                .textContentType(.password)
+                .accessibilityIdentifier("verifyGateChangeEmailPasswordField")
         }
 
         if let changeEmailErrorMessage = viewModel.changeEmailErrorMessage {
