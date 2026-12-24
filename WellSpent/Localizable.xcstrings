@@ -1,6 +1,214 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Add accounts to your %@ connection" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add accounts to your %@ connection"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar cuentas a tu conexión de %@"
+          }
+        }
+      }
+    },
+    "Pick more %@ accounts. Nothing is imported twice." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick more %@ accounts. Nothing is imported twice."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige más cuentas de %@. Nada se importa dos veces."
+          }
+        }
+      }
+    },
+    "Connect a different bank" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect a different bank"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar otro banco"
+          }
+        }
+      }
+    },
+    "Sign in to a bank that is not listed above." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to a bank that is not listed above."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión en un banco que no aparece arriba."
+          }
+        }
+      }
+    },
+    "Connect a bank" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect a bank"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar un banco"
+          }
+        }
+      }
+    },
+    "A bank you already linked keeps one connection. Add more of its accounts there instead of linking it again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bank you already linked keeps one connection. Add more of its accounts there instead of linking it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un banco que ya vinculaste mantiene una sola conexión. Agrega más cuentas ahí en lugar de vincularlo otra vez."
+          }
+        }
+      }
+    },
+    "Duplicate" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicada"
+          }
+        }
+      }
+    },
+    "History from %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History from %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historial desde %@"
+          }
+        }
+      }
+    },
+    "To fully revoke a bank, also remove WellSpent in your bank's own data-sharing settings. The bank may remember the accounts you chose." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To fully revoke a bank, also remove WellSpent in your bank's own data-sharing settings. The bank may remember the accounts you chose."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para revocar un banco por completo, quita también WellSpent en los ajustes de datos compartidos de tu banco. El banco puede recordar las cuentas que elegiste."
+          }
+        }
+      }
+    },
+    "%@ is also fed by your %@ link, so its transactions can arrive twice. Disconnect one of the two to stop it. Nothing already imported is deleted." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is also fed by your %@ link, so its transactions can arrive twice. Disconnect one of the two to stop it. Nothing already imported is deleted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ también la alimenta tu vínculo de %@, así que sus transacciones pueden llegar dos veces. Desconecta uno de los dos para evitarlo. No se borra nada de lo ya importado."
+          }
+        }
+      }
+    },
+    "%@ is also fed by %@'s %@ link, so its transactions can arrive twice. Disconnect one of the two to stop it. Nothing already imported is deleted." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is also fed by %@'s %@ link, so its transactions can arrive twice. Disconnect one of the two to stop it. Nothing already imported is deleted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ también la alimenta el vínculo de %@ en %@, así que sus transacciones pueden llegar dos veces. Desconecta uno de los dos para evitarlo. No se borra nada de lo ya importado."
+          }
+        }
+      }
+    },
+    "This account is also fed by your %@ link. Ask %@, or disconnect yours, to keep one." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account is also fed by your %@ link. Ask %@, or disconnect yours, to keep one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta también la alimenta tu vínculo de %@. Pídele a %@, o desconecta el tuyo, para quedarte con uno."
+          }
+        }
+      }
+    },
+    "This account is also fed by %@'s %@ link. Ask one of you to disconnect it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account is also fed by %@'s %@ link. Ask one of you to disconnect it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta también la alimenta el vínculo de %@ en %@. Que uno de ustedes lo desconecte."
+          }
+        }
+      }
+    },
     "Reset password" : {
       "localizations" : {
         "en" : {

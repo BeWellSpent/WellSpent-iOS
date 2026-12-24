@@ -150,4 +150,69 @@ struct PlaidConnectionsViewModelBudgetScopeTests {
         #expect(viewModel.inactivityCaption(for: link) == nil)
         #expect(!viewModel.isPausedForInactivity(link))
     }
+
+    private func link(_ id: String, bank: String = "Chase", owner: String = "Me", isOwner: Bool = true, status: String = "active") -> Wellspent_V1_PlaidConnection {
+        .with { $0.id = id; $0.institutionName = bank; $0.ownerName = owner; $0.isOwner = isOwner; $0.status = status }
+    }
+
+    @Test("only the caller's own live links can be extended")
+    func extendableConnections() {
+        let viewModel = budgetScoped()
+        viewModel.setStateForTesting(
+            connections: [link("mine"), link("theirs", isOwner: false), link("gone", status: "disconnected"), link("idle")],
+            inactivity: ["idle": .init(disconnectedForInactivity: true, disconnectedAt: Date())]
+        )
+
+        #expect(viewModel.extendableConnections.map(\.id) == ["mine"])
+    }
+
+    @Test("with no link of their own the caller goes straight to Link")
+    func noExtendableConnections() {
+        let viewModel = budgetScoped()
+        viewModel.setStateForTesting(connections: [link("theirs", isOwner: false)])
+
+        #expect(viewModel.extendableConnections.isEmpty)
+    }
+
+    @Test("two links carrying the same account are each flagged and name it")
+    func duplicateIsFlaggedOnBothRows() {
+        let viewModel = budgetScoped()
+        let mine = link("a"), theirs = link("b", owner: "Sam", isOwner: false)
+        let shared = PlaidRESTMapping.Details.Account(id: "p1", name: "Premier Checking ···4821")
+        viewModel.setStateForTesting(connections: [mine, theirs], details: [
+            "a": .init(accounts: [shared], sharesAccountsWith: ["b"]),
+            "b": .init(accounts: [.init(id: "p2", name: " premier checking ···4821")], sharesAccountsWith: ["a"]),
+        ])
+
+        #expect(viewModel.isDuplicate(mine))
+        #expect(viewModel.duplicateNote(for: mine)?.contains("Premier Checking ···4821") == true)
+        #expect(viewModel.duplicateNote(for: mine)?.contains("Sam") == true)
+        #expect(viewModel.isDuplicate(theirs))
+    }
+
+    @Test("links with different accounts, or no shared ids, are not duplicates")
+    func notDuplicate() {
+        let viewModel = budgetScoped()
+        let a = link("a"), b = link("b", owner: "Sam", isOwner: false)
+        viewModel.setStateForTesting(connections: [a, b], details: [
+            "a": .init(accounts: [.init(id: "p1", name: "Checking ···1111")], sharesAccountsWith: []),
+            "b": .init(accounts: [.init(id: "p2", name: "Checking ···2222")], sharesAccountsWith: ["a"]),
+        ])
+
+        #expect(!viewModel.isDuplicate(a))
+        #expect(!viewModel.isDuplicate(b))
+    }
+
+    @Test("accounts and history start come from the details, empty when the server sent none")
+    func accountsAndHistory() {
+        let viewModel = budgetScoped()
+        let a = link("a"), b = link("b")
+        let from = Date(timeIntervalSince1970: 1_780_000_000)
+        viewModel.setStateForTesting(connections: [a, b], details: ["a": .init(accounts: [.init(id: "p1", name: "Savings ···9")], historyFrom: from)])
+
+        #expect(viewModel.accounts(for: a).map(\.name) == ["Savings ···9"])
+        #expect(viewModel.historyFrom(a) == from)
+        #expect(viewModel.accounts(for: b).isEmpty)
+        #expect(viewModel.historyFrom(b) == nil)
+    }
 }

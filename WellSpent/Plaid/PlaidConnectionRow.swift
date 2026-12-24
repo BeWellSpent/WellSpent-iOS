@@ -20,6 +20,11 @@ struct PlaidConnectionRow: View {
     var isPaused = false
     /// Offered only to the owner of a link disconnected for inactivity.
     var onReconnect: (() -> Void)? = nil
+    /// Accounts the link brings in and how far back its imports go (#144); empty/nil from older servers.
+    var accounts: [PlaidRESTMapping.Details.Account] = []
+    var historyFrom: Date? = nil
+    /// Set when another live link feeds one of the same accounts (#144).
+    var duplicateNote: String? = nil
 
     /// Not `static` — must be rebuilt with the current locale on every
     /// access so a language change (which can happen without relaunching
@@ -49,6 +54,20 @@ struct PlaidConnectionRow: View {
         return String(localized: "Synced \(relative)", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
     }
 
+    private var historyText: String? {
+        guard let historyFrom else { return nil }
+        let formatter = DateFormatter()
+        formatter.locale = AppLanguageStore.currentLocale
+        let sameYear = Calendar.current.component(.year, from: historyFrom) == Calendar.current.component(.year, from: Date())
+        formatter.setLocalizedDateFormatFromTemplate(sameYear ? "MMMd" : "yMMMd")
+        let date = formatter.string(from: historyFrom)
+        return String(localized: "History from \(date)", bundle: AppLanguageStore.currentBundle, locale: AppLanguageStore.currentLocale)
+    }
+
+    private var metaText: String {
+        [subtitle, lastSyncedText, historyText].compactMap { $0 }.joined(separator: " · ")
+    }
+
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
@@ -75,6 +94,17 @@ struct PlaidConnectionRow: View {
                             .clipShape(Capsule())
                     }
 
+                    if duplicateNote != nil {
+                        Text("Duplicate")
+                            .font(.caption2)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 1)
+                            .background(Color.orange.opacity(0.2))
+                            .foregroundStyle(.orange)
+                            .clipShape(Capsule())
+                            .accessibilityIdentifier("duplicateConnection_\(connection.id)")
+                    }
+
                     // A connection whose owner isn't on a paid plan is a
                     // healthy link that imports nothing, so the status chip
                     // on its own reads as fine.
@@ -88,9 +118,24 @@ struct PlaidConnectionRow: View {
                             .clipShape(Capsule())
                     }
                 }
-                Text("\(subtitle) · \(lastSyncedText)")
+                ForEach(accounts, id: \.id) { account in
+                    HStack(spacing: 6) {
+                        Circle().fill(Color.accentColor).frame(width: 6, height: 6)
+                        Text(verbatim: account.name)
+                            .font(.caption)
+                    }
+                    .accessibilityIdentifier("connectionAccount_\(account.id)")
+                }
+                Text(verbatim: metaText)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                if let duplicateNote {
+                    Text(verbatim: duplicateNote)
+                        .font(.caption)
+                        .foregroundStyle(Color.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("duplicateNote_\(connection.id)")
+                }
                 if let inactivityCaption {
                     Text(verbatim: inactivityCaption)
                         .font(.caption)

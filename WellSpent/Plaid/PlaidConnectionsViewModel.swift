@@ -39,6 +39,8 @@ final class PlaidConnectionsViewModel {
     private(set) var connections: [Wellspent_V1_PlaidConnection] = []
     /// Inactivity state per connection id (#141); empty from older servers.
     private(set) var inactivity: [String: PlaidRESTMapping.Inactivity] = [:]
+    /// Accounts, import start and shared-account links per connection id (#144); empty from older servers.
+    private(set) var details: [String: PlaidRESTMapping.Details] = [:]
     /// Connections on shared budgets that the sync job skips. Not a subset of
     /// `connections` — those are the caller's own; these belong to co-members
     /// and are never otherwise visible here.
@@ -120,9 +122,56 @@ final class PlaidConnectionsViewModel {
         inactivity[connection.id]?.disconnectedForInactivity ?? false
     }
 
-    func setStateForTesting(connections: [Wellspent_V1_PlaidConnection], inactivity: [String: PlaidRESTMapping.Inactivity]) {
+    func setStateForTesting(connections: [Wellspent_V1_PlaidConnection], inactivity: [String: PlaidRESTMapping.Inactivity] = [:],
+                            details: [String: PlaidRESTMapping.Details] = [:]) {
         self.connections = connections
         self.inactivity = inactivity
+        self.details = details
+    }
+
+    /// The caller's own live connections: what "Add accounts to your <Bank> connection" can extend.
+    var extendableConnections: [Wellspent_V1_PlaidConnection] {
+        connections.filter { $0.isOwner && $0.status != "disconnected" && !isDisconnectedForInactivity($0) }
+    }
+
+    func accounts(for connection: Wellspent_V1_PlaidConnection) -> [PlaidRESTMapping.Details.Account] {
+        details[connection.id]?.accounts ?? []
+    }
+
+    func historyFrom(_ connection: Wellspent_V1_PlaidConnection) -> Date? { details[connection.id]?.historyFrom }
+
+    func isDuplicate(_ connection: Wellspent_V1_PlaidConnection) -> Bool { duplicateNote(for: connection) != nil }
+
+    /// Names the account two live links both carry and who the other link belongs to; nil when none is shared.
+    func duplicateNote(for connection: Wellspent_V1_PlaidConnection) -> String? {
+        guard connection.status != "disconnected",
+              let others = details[connection.id]?.sharesAccountsWith, !others.isEmpty else { return nil }
+        let mine = accounts(for: connection)
+        for otherID in others {
+            guard let other = connections.first(where: { $0.id == otherID }) else { continue }
+            let theirNames = Set(accounts(for: other).map { Self.normalized($0.name) })
+            guard let shared = mine.first(where: { theirNames.contains(Self.normalized($0.name)) }) else { continue }
+            return Self.duplicateText(account: shared.name, connection: connection, other: other)
+        }
+        return nil
+    }
+
+    private static func normalized(_ name: String) -> String {
+        name.trimmingCharacters(in: .whitespaces).lowercased()
+    }
+
+    private static func duplicateText(account: String, connection: Wellspent_V1_PlaidConnection, other: Wellspent_V1_PlaidConnection) -> String {
+        let bundle = AppLanguageStore.currentBundle
+        let locale = AppLanguageStore.currentLocale
+        let bank = other.institutionName.isEmpty ? connection.institutionName : other.institutionName
+        if connection.isOwner {
+            return other.isOwner
+                ? String(localized: "\(account) is also fed by your \(bank) link, so its transactions can arrive twice. Disconnect one of the two to stop it. Nothing already imported is deleted.", bundle: bundle, locale: locale)
+                : String(localized: "\(account) is also fed by \(other.ownerName)'s \(bank) link, so its transactions can arrive twice. Disconnect one of the two to stop it. Nothing already imported is deleted.", bundle: bundle, locale: locale)
+        }
+        return other.isOwner
+            ? String(localized: "This account is also fed by your \(bank) link. Ask \(connection.ownerName), or disconnect yours, to keep one.", bundle: bundle, locale: locale)
+            : String(localized: "This account is also fed by \(other.ownerName)'s \(bank) link. Ask one of you to disconnect it.", bundle: bundle, locale: locale)
     }
 
     /// Not private, so `budgetName(for:)` is testable without a live
@@ -156,6 +205,11 @@ final class PlaidConnectionsViewModel {
             connections = fetched.connections
             syncWarnings = fetched.warnings
             inactivity = fetched.inactivity
+            details = fetched.details
+            let duplicates = fetched.connections.filter { isDuplicate($0) }.map(\.id)
+            if !duplicates.isEmpty {
+                Self.logger.info("plaid duplicate connections ids=\(duplicates.joined(separator: ","), privacy: .public)")
+            }
         }
 
         if let fetched = await fetchedBudgets {
@@ -177,7 +231,7 @@ final class PlaidConnectionsViewModel {
         }
     }
 
-    private func fetchConnections() async -> (connections: [Wellspent_V1_PlaidConnection], warnings: [Wellspent_V1_BudgetSyncWarning], inactivity: [String: PlaidRESTMapping.Inactivity])? {
+    private func fetchConnections() async -> (connections: [Wellspent_V1_PlaidConnection], warnings: [Wellspent_V1_BudgetSyncWarning], inactivity: [String: PlaidRESTMapping.Inactivity], details: [String: PlaidRESTMapping.Details])? {
         do {
             let output = try await restClient.getPlaidConnections(.init(query: .init(budgetProfileId: budgetProfileID)))
             guard case .ok(let ok) = output, let body = try? ok.body.json else {
@@ -185,7 +239,8 @@ final class PlaidConnectionsViewModel {
                 return nil
             }
             return (body.connections.map(PlaidRESTMapping.connection(from:)), body.warnings.map(PlaidRESTMapping.syncWarning(from:)),
-                    Dictionary(body.connections.map { ($0.id, PlaidRESTMapping.inactivity(from: $0)) }, uniquingKeysWith: { first, _ in first }))
+                    Dictionary(body.connections.map { ($0.id, PlaidRESTMapping.inactivity(from: $0)) }, uniquingKeysWith: { first, _ in first }),
+                    Dictionary(body.connections.map { ($0.id, PlaidRESTMapping.details(from: $0)) }, uniquingKeysWith: { first, _ in first }))
         } catch {
             // A cancelled request isn't a real failure — SwiftUI can cancel
             // this view's `.task` mid-flight (e.g. during a navigation

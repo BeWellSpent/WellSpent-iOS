@@ -35,11 +35,13 @@ struct PlaidConnectionsView: View {
     /// `.sheet(item:)` removes the ambiguity entirely.
     enum ActiveSheet: Identifiable {
         case pickBudget
+        case connectChoice
         case plaidLink(PlaidLinkSession)
 
         var id: String {
             switch self {
             case .pickBudget: return "pickBudget"
+            case .connectChoice: return "connectChoice"
             case .plaidLink: return "plaidLink"
             }
         }
@@ -58,6 +60,8 @@ struct PlaidConnectionsView: View {
     @State private var confirmDisconnect: Wellspent_V1_PlaidConnection?
     @State private var confirmResync: Wellspent_V1_PlaidConnection?
     @State private var linkSessionErrorMessage: String?
+    /// Run once the choice sheet has fully dismissed, so its dismiss callback cannot clear the Link session it starts.
+    @State private var afterChoice: (() -> Void)?
 
 
 
@@ -85,12 +89,29 @@ struct PlaidConnectionsView: View {
         }
         .sheet(item: $activeSheet, onDismiss: {
             viewModel?.handleLinkExit()
+            let next = afterChoice
+            afterChoice = nil
+            next?()
         }) { sheet in
             switch sheet {
             case .pickBudget:
                 BudgetPickerSheet(budgets: viewModel?.budgets ?? []) { budgetID in
                     activeSheet = nil
                     Task { await viewModel?.startConnect(budgetProfileID: budgetID) }
+                }
+            case .connectChoice:
+                if let viewModel, let budgetProfileID {
+                    ConnectBankChoiceSheet(
+                        connections: viewModel.extendableConnections,
+                        onAddAccounts: { connection in
+                            afterChoice = { Task { await viewModel.startManageAccounts(connection) } }
+                            activeSheet = nil
+                        },
+                        onConnectDifferent: {
+                            afterChoice = { Task { await viewModel.startConnect(budgetProfileID: budgetProfileID) } }
+                            activeSheet = nil
+                        }
+                    )
                 }
             case .plaidLink(let session):
                 session.sheet()
@@ -192,7 +213,10 @@ struct PlaidConnectionsView: View {
                         isPaused: viewModel.isPausedForInactivity(connection),
                         onReconnect: viewModel.isDisconnectedForInactivity(connection) && connection.isOwner && !viewModel.isFree
                             ? { Task { await viewModel.startConnect(budgetProfileID: connection.budgetProfileID) } }
-                            : nil
+                            : nil,
+                        accounts: viewModel.accounts(for: connection),
+                        historyFrom: viewModel.historyFrom(connection),
+                        duplicateNote: viewModel.duplicateNote(for: connection)
                     )
                     if connection.id != viewModel.connections.last?.id {
                         Divider()
@@ -202,9 +226,14 @@ struct PlaidConnectionsView: View {
 
             Button {
                 // A budget-scoped screen already knows the target, so there
-                // is nothing to pick.
+                // is nothing to pick; with a connection of their own already
+                // there, the caller chooses between extending it and a new bank.
                 if let budgetProfileID {
-                    Task { await viewModel.startConnect(budgetProfileID: budgetProfileID) }
+                    if viewModel.extendableConnections.isEmpty {
+                        Task { await viewModel.startConnect(budgetProfileID: budgetProfileID) }
+                    } else {
+                        activeSheet = .connectChoice
+                    }
                 } else {
                     activeSheet = .pickBudget
                 }
@@ -213,6 +242,12 @@ struct PlaidConnectionsView: View {
             }
             .disabled(viewModel.isFree)
             .accessibilityIdentifier("connectBankButton")
+
+            Text("To fully revoke a bank, also remove WellSpent in your bank's own data-sharing settings. The bank may remember the accounts you chose.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("revokeAtBankNote")
         }
     }
 
