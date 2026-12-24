@@ -47,8 +47,8 @@ final class SettingsViewModel {
     /// What proves the owner is at the keyboard before the account is deleted.
     enum DeletionProof: Equatable {
         case password(String)
-        case appleIdentityToken(String)
-        case googleCode(String)
+        case appleIdentityToken(String, nonce: String)
+        case googleCode(String, codeVerifier: String)
     }
 
     enum DeletionMethod: Equatable { case password, apple, google }
@@ -189,8 +189,8 @@ final class SettingsViewModel {
         let body: Components.Schemas.DeleteAccountRequest
         switch proof {
         case .password(let password): body = .init(currentPassword: password)
-        case .appleIdentityToken(let token): body = .init(appleIdentityToken: token)
-        case .googleCode(let code): body = .init(googleCode: code)
+        case .appleIdentityToken(let token, let nonce): body = .init(appleIdentityToken: token, appleNonce: nonce)
+        case .googleCode(let code, let verifier): body = .init(googleCode: code, googleCodeVerifier: verifier)
         }
         let fallback = String(localized: "Couldn't delete your account.", locale: AppLanguageStore.currentLocale)
         do {

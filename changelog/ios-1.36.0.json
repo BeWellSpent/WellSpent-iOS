@@ -661,6 +661,26 @@
       "changeType": "added",
       "summaryEn": "Forgot your password? Tap \"Forgot password?\" on the log in screen, and we'll email you a 6-digit code to set a new one.",
       "summaryEs": "¿Olvidaste tu contraseña? Toca \"¿Olvidaste tu contraseña?\" en la pantalla de inicio de sesión y te enviaremos por correo un código de 6 dígitos para crear una nueva."
+    },
+    {
+      "changeType": "fixed",
+      "summaryEn": "Signing in with Apple or Google is now bound to your device, and your session and pending invites are stored so they never leave this device in a backup.",
+      "summaryEs": "Iniciar sesión con Apple o Google ahora está ligado a tu dispositivo, y tu sesión e invitaciones pendientes se guardan para que nunca salgan de este dispositivo en una copia de seguridad."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "Connecting a bank you already linked now offers to add accounts to that connection instead of creating a second one.",
+      "summaryEs": "Al conectar un banco que ya vinculaste, ahora se ofrece agregar cuentas a esa conexión en lugar de crear una segunda."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "Each bank connection shows its accounts and how far back its transactions go, and a Duplicate tag appears when two connections feed the same account.",
+      "summaryEs": "Cada conexión bancaria muestra sus cuentas y desde cuándo llegan sus transacciones, y aparece una etiqueta Duplicada cuando dos conexiones alimentan la misma cuenta."
+    },
+    {
+      "changeType": "added",
+      "summaryEn": "Bank connections now explain that fully revoking a bank also means removing WellSpent in the bank's own data-sharing settings.",
+      "summaryEs": "Las conexiones bancarias ahora explican que para revocar un banco por completo también debes quitar WellSpent en los ajustes de datos compartidos del banco."
     }
   ]
 }

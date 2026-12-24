@@ -56,19 +56,25 @@ final class GoogleAuthCoordinator: NSObject {
     /// doesn't retain itself.
     private var activeSession: ASWebAuthenticationSession?
 
+    /// A one-time authorization code and the PKCE verifier it was issued against.
+    struct AuthorizationGrant: Equatable {
+        let code: String
+        let codeVerifier: String
+    }
+
     func signIn(session sessionStore: SessionStore) async {
         guard !isSigningIn else { return }
         isSigningIn = true
         errorMessage = nil
         defer { isSigningIn = false }
 
-        guard let code = await obtainCode(session: sessionStore) else { return }
-        await exchangeCode(code: code, session: sessionStore)
+        guard let grant = await obtainCode(session: sessionStore) else { return }
+        await exchangeCode(grant: grant, session: sessionStore)
     }
 
     /// Runs Google's sign-in again and returns the one-time code without starting a session, to confirm a
     /// sensitive action such as deleting the account. Nil when cancelled or failed (`errorMessage` is set on failure).
-    func freshAuthorizationCode(session sessionStore: SessionStore) async -> String? {
+    func freshAuthorizationCode(session sessionStore: SessionStore) async -> AuthorizationGrant? {
         guard !isSigningIn else { return nil }
         isSigningIn = true
         errorMessage = nil
@@ -77,9 +83,12 @@ final class GoogleAuthCoordinator: NSObject {
         return await obtainCode(session: sessionStore)
     }
 
-    private func obtainCode(session sessionStore: SessionStore) async -> String? {
+    private func obtainCode(session sessionStore: SessionStore) async -> AuthorizationGrant? {
         let state = UUID().uuidString
-        guard let urlString = await fetchGoogleAuthURL(session: sessionStore, state: state) else { return nil }
+        let verifier = OAuthProof.randomToken()
+        guard let urlString = await fetchGoogleAuthURL(
+            session: sessionStore, state: state, codeChallenge: OAuthProof.codeChallenge(forVerifier: verifier)
+        ) else { return nil }
         guard let authURL = URL(string: urlString) else {
             errorMessage = "Couldn't start Google sign-in."
             return nil
@@ -101,7 +110,7 @@ final class GoogleAuthCoordinator: NSObject {
 
         switch Self.extractCode(from: callbackURL, expectedState: state) {
         case .success(let code):
-            return code
+            return AuthorizationGrant(code: code, codeVerifier: verifier)
         case .failure(let message):
             errorMessage = message
             return nil
@@ -109,9 +118,9 @@ final class GoogleAuthCoordinator: NSObject {
     }
 
     /// `state` has no counterpart in `GoogleExchangeRequest` — the CSRF check already happened client-side.
-    private func fetchGoogleAuthURL(session: SessionStore, state: String) async -> String? {
+    private func fetchGoogleAuthURL(session: SessionStore, state: String, codeChallenge: String) async -> String? {
         do {
-            let output = try await session.publicRESTClient.getGoogleAuthUrl(.init(query: .init(state: state)))
+            let output = try await session.publicRESTClient.getGoogleAuthUrl(.init(query: .init(state: state, codeChallenge: codeChallenge)))
             switch output {
             case .ok(let ok):
                 return try ok.body.json.url
@@ -125,14 +134,15 @@ final class GoogleAuthCoordinator: NSObject {
         }
     }
 
-    private func exchangeCode(code: String, session: SessionStore) async {
+    private func exchangeCode(grant: AuthorizationGrant, session: SessionStore) async {
         do {
             let output = try await session.publicRESTClient.exchangeGoogleCode(.init(body: .json(.init(
-                code: code,
+                code: grant.code,
                 redirectUri: Self.redirectURI,
                 language: "",
                 currency: "",
-                deviceId: session.deviceID
+                deviceId: session.deviceID,
+                codeVerifier: grant.codeVerifier
             ))))
             switch output {
             case .ok(let ok):

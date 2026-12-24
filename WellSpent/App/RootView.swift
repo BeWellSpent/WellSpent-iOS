@@ -5,14 +5,10 @@ struct RootView: View {
     @Environment(SessionStore.self) private var session
     @Environment(\.scenePhase) private var scenePhase
 
-    /// Non-sensitive (a shareable invite-link token), persisted so it
-    /// survives the app being killed mid-login/register — e.g. the user taps
-    /// an invite link, switches to Mail, the app gets purged from memory,
-    /// then they relaunch it directly instead of re-tapping the link.
-    @State private var pendingInviteToken: String? = UserDefaults.standard.string(forKey: RootView.pendingInviteTokenKey) {
-        didSet {
-            UserDefaults.standard.set(pendingInviteToken, forKey: Self.pendingInviteTokenKey)
-        }
+    /// The invite-link token is a credential for joining a budget, so it lives in the Keychain, not UserDefaults. Kept
+    /// across a kill so the user who taps an invite link, switches to Mail and relaunches the app does not lose it.
+    @State private var pendingInviteToken: String? = PendingInviteStore.read() {
+        didSet { PendingInviteStore.write(pendingInviteToken) }
     }
     @State private var budgetHomeRefreshTrigger = 0
     /// Distinct from `pendingInviteToken != nil` — decouples "is there a
@@ -20,7 +16,7 @@ struct RootView: View {
     /// now" (transient UI state), since the Sign In/Register CTAs need to
     /// hide the cover (revealing the already-mounted `LoginView`) *without*
     /// forgetting the pending invite, so it can auto-reappear post-login.
-    @State private var isInvitePreviewPresented: Bool = UserDefaults.standard.string(forKey: RootView.pendingInviteTokenKey) != nil
+    @State private var isInvitePreviewPresented: Bool = PendingInviteStore.read() != nil
     /// Created once per session, on first authenticated render. Lives here
     /// rather than inside the gate view so its state survives the gate being
     /// swapped out and back in (e.g. a failed refresh) without re-fetching.
@@ -34,8 +30,6 @@ struct RootView: View {
     /// Created on first appear (needs the session's client); nil reads as
     /// "still deciding", so nothing but a spinner shows until it exists.
     @State private var updateGateViewModel: AppUpdateGateViewModel?
-
-    private static let pendingInviteTokenKey = "pendingInviteToken"
 
     /// True only once GetMe has actually said the account is unverified.
     /// Unknown (pre-first-load, or a failed check) deliberately renders the

@@ -40,6 +40,23 @@ nonisolated enum PlaidRESTMapping {
         )
     }
 
+    /// A connection's accounts, import start and shared-account links (#144); not on the proto message, so carried beside it.
+    /// `historyFrom` is a local calendar day (see `DateOnly`), so it formats with the device time zone.
+    struct Details: Equatable {
+        struct Account: Equatable { var id: String; var name: String }
+        var accounts: [Account] = []
+        var historyFrom: Date? = nil
+        var sharesAccountsWith: [String] = []
+    }
+
+    static func details(from c: Components.Schemas.PlaidConnection) -> Details {
+        Details(
+            accounts: (c.accounts ?? []).map { Details.Account(id: $0.paymentMethodId, name: $0.name) },
+            historyFrom: c.historyFrom.flatMap { SwiftProtobuf.Google_Protobuf_Timestamp(restDate: $0)?.dateOnly },
+            sharesAccountsWith: c.sharesAccountsWith ?? []
+        )
+    }
+
     static func syncWarning(from w: Components.Schemas.BudgetSyncWarning) -> Wellspent_V1_BudgetSyncWarning {
         .with {
             $0.budgetProfileID = w.budgetProfileId
