@@ -95,13 +95,13 @@ struct DeleteAccountSheet: View {
     }
 
     private func confirmWithApple() async {
-        guard let token = await apple.freshIdentityToken() else { return }
-        await confirm(.appleIdentityToken(token))
+        guard let proof = await apple.freshIdentityToken() else { return }
+        await confirm(.appleIdentityToken(proof.identityToken, nonce: proof.nonce))
     }
 
     private func confirmWithGoogle() async {
-        guard let code = await google.freshAuthorizationCode(session: session) else { return }
-        await confirm(.googleCode(code))
+        guard let grant = await google.freshAuthorizationCode(session: session) else { return }
+        await confirm(.googleCode(grant.code, codeVerifier: grant.codeVerifier))
     }
 
     private func confirm(_ proof: SettingsViewModel.DeletionProof) async {

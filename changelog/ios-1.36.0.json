@@ -661,6 +661,11 @@
       "changeType": "added",
       "summaryEn": "Forgot your password? Tap \"Forgot password?\" on the log in screen, and we'll email you a 6-digit code to set a new one.",
       "summaryEs": "¿Olvidaste tu contraseña? Toca \"¿Olvidaste tu contraseña?\" en la pantalla de inicio de sesión y te enviaremos por correo un código de 6 dígitos para crear una nueva."
+    },
+    {
+      "changeType": "fixed",
+      "summaryEn": "Signing in with Apple or Google is now bound to your device, and your session and pending invites are stored so they never leave this device in a backup.",
+      "summaryEs": "Iniciar sesión con Apple o Google ahora está ligado a tu dispositivo, y tu sesión e invitaciones pendientes se guardan para que nunca salgan de este dispositivo en una copia de seguridad."
     }
   ]
 }

@@ -28,21 +28,11 @@ nonisolated final class AuthDeviceIDStore: Sendable {
     }
 
     private func read() -> String? {
-        var query = baseQuery()
-        query[kSecReturnData as String] = true
-        query[kSecMatchLimit as String] = kSecMatchLimitOne
-
-        var result: AnyObject?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
-        guard status == errSecSuccess, let data = result as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        KeychainAccessibility.read(baseQuery())
     }
 
     private func save(_ value: String) {
-        var attributes = baseQuery()
-        attributes[kSecValueData as String] = Data(value.utf8)
-        attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-        SecItemAdd(attributes as CFDictionary, nil)
+        KeychainAccessibility.write(value, for: baseQuery())
     }
 
     private func baseQuery() -> [String: Any] {

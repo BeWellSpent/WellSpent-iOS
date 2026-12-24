@@ -27,6 +27,12 @@ final class AppleAuthCoordinator: NSObject {
     private var activeController: ASAuthorizationController?
     private var continuation: CheckedContinuation<ASAuthorizationAppleIDCredential, Error>?
 
+    /// What proves a fresh Apple sign-in for a sensitive action: the identity token and the raw nonce it was bound to.
+    struct ReauthProof: Equatable {
+        let identityToken: String
+        let nonce: String
+    }
+
     /// Presents the system Sign in with Apple sheet and, on success, exchanges
     /// the resulting credential for a session.
     ///
@@ -41,8 +47,9 @@ final class AppleAuthCoordinator: NSObject {
         defer { isSigningIn = false }
 
         let credential: ASAuthorizationAppleIDCredential
+        let nonce = OAuthProof.randomToken()
         do {
-            credential = try await requestCredential()
+            credential = try await requestCredential(nonce: nonce)
         } catch let authError as ASAuthorizationError where authError.code == .canceled {
             // Dismissing the sheet is a normal outcome, not worth surfacing —
             // same treatment GoogleAuthCoordinator gives its own cancellation.
@@ -53,25 +60,26 @@ final class AppleAuthCoordinator: NSObject {
             return
         }
 
-        await submit(credential: credential, session: session)
+        await submit(credential: credential, nonce: nonce, session: session)
     }
 
-    /// Shows the Apple sheet again and returns the fresh identity token, to confirm a sensitive action such as
-    /// deleting the account. Nil when cancelled or failed (`errorMessage` is set on failure).
-    func freshIdentityToken() async -> String? {
+    /// Shows the Apple sheet again and returns the fresh identity token with its nonce, to confirm a sensitive action
+    /// such as deleting the account. Nil when cancelled or failed (`errorMessage` is set on failure).
+    func freshIdentityToken() async -> ReauthProof? {
         guard !isSigningIn else { return nil }
         isSigningIn = true
         errorMessage = nil
         defer { isSigningIn = false }
 
+        let nonce = OAuthProof.randomToken()
         do {
-            let credential = try await requestCredential()
+            let credential = try await requestCredential(nonce: nonce)
             guard let token = Self.string(from: credential.identityToken) else {
                 Self.logger.error("reauth credential carried no identity token")
                 errorMessage = Self.genericErrorMessage()
                 return nil
             }
-            return token
+            return ReauthProof(identityToken: token, nonce: nonce)
         } catch let authError as ASAuthorizationError where authError.code == .canceled {
             return nil
         } catch {
@@ -81,10 +89,12 @@ final class AppleAuthCoordinator: NSObject {
         }
     }
 
-    private func requestCredential() async throws -> ASAuthorizationAppleIDCredential {
+    /// Apple puts `nonce` into the identity token as given, so only its hash is sent here; the raw value goes to our server.
+    private func requestCredential(nonce: String) async throws -> ASAuthorizationAppleIDCredential {
         try await withCheckedThrowingContinuation { continuation in
             let request = ASAuthorizationAppleIDProvider().createRequest()
             request.requestedScopes = [.fullName, .email]
+            request.nonce = OAuthProof.sha256Hex(nonce)
 
             let controller = ASAuthorizationController(authorizationRequests: [request])
             controller.delegate = self
@@ -105,7 +115,7 @@ final class AppleAuthCoordinator: NSObject {
         continuation.resume(with: result)
     }
 
-    func submit(credential: ASAuthorizationAppleIDCredential, session: SessionStore) async {
+    func submit(credential: ASAuthorizationAppleIDCredential, nonce: String, session: SessionStore) async {
         guard let identityToken = Self.string(from: credential.identityToken) else {
             Self.logger.error("credential carried no identity token")
             errorMessage = Self.genericErrorMessage()
@@ -125,7 +135,8 @@ final class AppleAuthCoordinator: NSObject {
                 lastName: name.last,
                 language: "",
                 currency: "",
-                deviceId: session.deviceID
+                deviceId: session.deviceID,
+                nonce: nonce
             ))))
             switch output {
             case .ok(let ok):
