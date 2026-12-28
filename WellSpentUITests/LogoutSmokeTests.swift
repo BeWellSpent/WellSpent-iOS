@@ -13,10 +13,7 @@ final class LogoutSmokeTests: XCTestCase {
 
     @MainActor
     func testLogoutReturnsToLoginAndClearsTheStoredToken() throws {
-        guard let email = ProcessInfo.processInfo.environment["UITEST_EMAIL"],
-              let password = ProcessInfo.processInfo.environment["UITEST_PASSWORD"] else {
-            throw XCTSkip("Set UITEST_EMAIL / UITEST_PASSWORD to run this test against a seeded account.")
-        }
+        let (email, password) = try seededCredentials()
 
         let app = XCUIApplication()
         app.launchArguments = ["-uiTestResetSession"]

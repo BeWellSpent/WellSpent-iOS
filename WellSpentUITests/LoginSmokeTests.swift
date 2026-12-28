@@ -3,7 +3,7 @@ import XCTest
 /// Requires a seeded test account — set `UITEST_EMAIL`/`UITEST_PASSWORD` in
 /// the environment before running (skips itself otherwise rather than
 /// failing, so a plain `xcodebuild test` run without credentials doesn't
-/// report a false failure).
+/// report a false failure; set `UITEST_REQUIRE_CREDENTIALS=1` to fail instead).
 /// The seeded account must be able to get past the email-verification gate —
 /// either genuinely verified, or marked exempt with
 /// `UPDATE users SET account_type = 'test' WHERE email = '<UITEST_EMAIL>';`
@@ -16,10 +16,7 @@ final class LoginSmokeTests: XCTestCase {
 
     @MainActor
     func testLoginWithValidCredentialsReachesAuthenticatedScreen() throws {
-        guard let email = ProcessInfo.processInfo.environment["UITEST_EMAIL"],
-              let password = ProcessInfo.processInfo.environment["UITEST_PASSWORD"] else {
-            throw XCTSkip("Set UITEST_EMAIL / UITEST_PASSWORD to run this test against a seeded account.")
-        }
+        let (email, password) = try seededCredentials()
 
         let app = XCUIApplication()
         app.launchArguments = ["-uiTestResetSession"]
@@ -44,9 +41,7 @@ final class LoginSmokeTests: XCTestCase {
 
     @MainActor
     func testLoginWithWrongPasswordShowsAnError() throws {
-        guard let email = ProcessInfo.processInfo.environment["UITEST_EMAIL"] else {
-            throw XCTSkip("Set UITEST_EMAIL to run this test against a seeded account.")
-        }
+        let (email, _) = try seededCredentials(needsPassword: false)
 
         let app = XCUIApplication()
         app.launchArguments = ["-uiTestResetSession"]
