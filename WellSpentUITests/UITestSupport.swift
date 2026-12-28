@@ -111,13 +111,24 @@ func waitForAuthenticatedLanding(_ app: XCUIApplication, timeout: TimeInterval =
     return false
 }
 
-/// Launches logged out and signs in as the seeded `UITEST_EMAIL` account.
-/// Skips when the credentials aren't set.
-func signInSeededUser(_ app: XCUIApplication) throws {
-    guard let email = ProcessInfo.processInfo.environment["UITEST_EMAIL"],
-          let password = ProcessInfo.processInfo.environment["UITEST_PASSWORD"] else {
-        throw XCTSkip("Set UITEST_EMAIL / UITEST_PASSWORD to run this test against a seeded account.")
+struct MissingSeededCredentials: Error, CustomStringConvertible {
+    let description = "UITEST_EMAIL / UITEST_PASSWORD are not set but UITEST_REQUIRE_CREDENTIALS=1, so this test cannot be skipped."
+}
+
+/// The seeded account's credentials. Skips when unset so a plain run does not report a false failure,
+/// but fails when `UITEST_REQUIRE_CREDENTIALS=1` so a run that must cover these tests cannot go green empty (#58).
+func seededCredentials(needsPassword: Bool = true) throws -> (email: String, password: String) {
+    let env = ProcessInfo.processInfo.environment
+    if let email = env["UITEST_EMAIL"], let password = env["UITEST_PASSWORD"] ?? (needsPassword ? nil : "") {
+        return (email, password)
     }
+    if env["UITEST_REQUIRE_CREDENTIALS"] == "1" { throw MissingSeededCredentials() }
+    throw XCTSkip("Set UITEST_EMAIL / UITEST_PASSWORD to run this test against a seeded account.")
+}
+
+/// Launches logged out and signs in as the seeded `UITEST_EMAIL` account.
+func signInSeededUser(_ app: XCUIApplication) throws {
+    let (email, password) = try seededCredentials()
 
     app.launchArguments = ["-uiTestResetSession"]
     app.launch()
